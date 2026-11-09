@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+outputs/
+cache/
+.agents/
+
+.venv/
+.env
+
+.Rhistory
+*.Rproj
+.Rproj.user
