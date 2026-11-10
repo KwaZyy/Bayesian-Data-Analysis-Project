@@ -35,12 +35,12 @@ jags = jags.model(file="Part1/model1_winbugs.txt",
 parameters = c("beta", "sigma_b")
 
 ##  Run the Markov Chain for a burn-in period
-update(jags,1000)
+update(jags,10000)
 
 ## Get samples from the posterior distribution of the parameters
-GSPS.sim = coda.samples(model = jags,
+GSPS.sim1 = coda.samples(model = jags,
                          variable.names = parameters,
-                         n.iter=20000, 
+                         n.iter=25000, 
                          n.chains=3)
 
-save(GSPS, GSPS.sim, file = "Part1/Rdata/model1_samples.RData")
+save(GSPS, GSPS.sim1, file = "Part1/Rdata/model1_samples.RData")
