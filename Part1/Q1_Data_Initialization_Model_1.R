@@ -19,7 +19,7 @@ set.seed(4815)
 # Starting values
 my.inits <- function() {
   list(
-    beta  = rnorm(3, 0, 0.1),
+    beta  = rnorm(3, 0, 1),
     sigma_b = rhnorm(1,sigma=sqrt(5))
   )
 }
@@ -43,4 +43,4 @@ GSPS.sim1 = coda.samples(model = jags,
                          n.iter=25000, 
                          n.chains=3)
 
-save(GSPS, GSPS.sim1, file = "Part1/Rdata/model1_samples.RData")
+save(GSPS.sim1, file = "Part1/Rdata/model1_samples.RData")
