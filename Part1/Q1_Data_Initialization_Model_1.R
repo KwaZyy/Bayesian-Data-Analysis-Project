@@ -1,7 +1,11 @@
+##### Packages #####
+
 library("rjags")
 library(coda)
 library(tidyverse)
 library(extraDistr)
+
+##### Reading data #####
 
 GSPS = readRDS("Part1/Rdata/GSPS.RData")
 GSPS = inner_join(GSPS, GSPS %>% group_by(id) %>% summarize(birth_cohort = median(year-age)))
@@ -16,7 +20,7 @@ my.data = list(docvis=GSPS$docvis,id = GSPS$id, age_c=GSPS$age_c,
 
 
 set.seed(4815)
-# Starting values
+## Starting values
 my.inits <- function() {
   list(
     beta  = rnorm(3, 0, 1),
@@ -43,4 +47,5 @@ GSPS.sim1 = coda.samples(model = jags,
                          n.iter=25000, 
                          n.chains=3)
 
+## Saving data
 save(GSPS.sim1, file = "Part1/Rdata/model1_samples.RData")
