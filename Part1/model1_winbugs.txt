@@ -20,6 +20,6 @@ model {
 
 
   # Prior for random-effect variance
-  sigma_b ~ dnorm(0, 1) T(0,)
+  sigma_b ~ dnorm(0, 0.001) T(0,)
   tau_b <- 1 / (sigma_b * sigma_b)
 }
