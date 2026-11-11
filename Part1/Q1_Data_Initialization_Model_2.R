@@ -52,4 +52,4 @@ GSPS.sim2 = coda.samples(model = jags,
                          n.chains=3)
 
 ## Saving data
-save(GSPS.sim2, file = "Part1/Rdata/model1_samples.RData")
+save(GSPS.sim2, file = "Part1/Rdata/model2_samples.RData")
