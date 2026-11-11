@@ -29,7 +29,9 @@ my.inits <- function() {
 }
 
 
-# This compiles and initializes the model:
+## This compiles and initializes the model:
+
+# It is worth noting that JAGS automatically has a burn-in of 1000
 jags = jags.model(file="Part1/model1_winbugs.txt",
                   data = my.data,
                   inits = my.inits,
@@ -39,7 +41,7 @@ jags = jags.model(file="Part1/model1_winbugs.txt",
 parameters = c("beta", "sigma_b")
 
 ##  Run the Markov Chain for a burn-in period
-update(jags,10000)
+update(jags,10000) # So a total burn-in of 1000 + 10000 = 11000
 
 ## Get samples from the posterior distribution of the parameters
 GSPS.sim1 = coda.samples(model = jags,
