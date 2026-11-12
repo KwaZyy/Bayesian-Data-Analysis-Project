@@ -10,8 +10,9 @@ library(lme4)
 
 GSPS = readRDS("Part1/Rdata/GSPS.RData")
 GSPS = inner_join(GSPS, GSPS %>% group_by(id) %>% summarize(birth_cohort = median(year-age)))
-GSPS = GSPS %>% mutate(age_c = age - mean(age), age_c2 = age_c^2)
+GSPS = GSPS %>% mutate(age_c = age - mean(age), birth_cohort_c = birth_cohort- mean(birth_cohort))
 load(file ="Part1/Rdata/model1_samples.RData")
+load(file ="Part1/Rdata/model2_samples.RData")
 
 ##### Model 1 ####
 
@@ -22,12 +23,12 @@ plot(GSPS.sim1, trace = TRUE, density = FALSE)
 plot(GSPS.sim1, trace = FALSE, density = TRUE)
 
 # Comparison against GLMM
-model_c <- glmer(
+model1_c = glmer(
   docvis ~ age_c + I(age_c^2)+ (1 | id),
   data = GSPS,
   family = poisson(link = "log")
 )
-summary(model_c) # Comparison against beta and sigma_b parameter estimates
+summary(model1_c) # Comparison against beta and sigma_b parameter estimates
 
 
 # Effective Sample Size
@@ -61,4 +62,53 @@ geweke.plot(GSPS.sim1[[3]],ask=FALSE)
 
 
 ##### Model 2 ####
+
+
+# Trace plots
+plot(GSPS.sim2, trace = TRUE, density = FALSE)
+
+# Density plots
+plot(GSPS.sim2, trace = FALSE, density = TRUE)
+
+# Comparison against GLMM
+model2_c = glmer(
+  docvis ~ age_c + I(age_c^2) +
+    + birth_cohort_c + I(birth_cohort_c^2) + (1 | id),
+  data = GSPS,
+  family = poisson(link = "log")
+)
+summary(model2_c) # Comparison against beta and sigma_b parameter estimates
+
+
+# Effective Sample Size
+effectiveSize(GSPS.sim2)
+
+# Summary of model
+summ_model2 = summary(GSPS.sim2)
+summ_model2
+
+# 5% MCSE against posterior SD ratio
+sd_vals = summ_model2$statistics[, "SD"]
+mcse_vals = summ_model2$statistics[, "Time-series SE"]
+mcse_vals / sd_vals # <= 5%
+
+
+# Autocorrelation plot
+acfplot(GSPS.sim2)
+
+# Cross correlation plot
+crosscorr.plot(GSPS.sim2)
+
+# Gelman plot and diagnostic
+gelman.plot(GSPS.sim2,ask=FALSE)
+gelman.diag(GSPS.sim2)
+
+# Geweke plot and diagnostic
+geweke.diag(GSPS.sim2)
+geweke.plot(GSPS.sim2[[1]],ask=FALSE)
+geweke.plot(GSPS.sim2[[2]],ask=FALSE)
+geweke.plot(GSPS.sim2[[3]],ask=FALSE)
+
+
+
 
