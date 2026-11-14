@@ -9,8 +9,8 @@ library(lme4)
 
 # Loading and modifying GSPS data
 GSPS = readRDS("Part1/Rdata/GSPS.RData")
-GSPS = inner_join(GSPS, GSPS %>% group_by(id) %>% summarize(birth_cohort = median(year-age)))
-GSPS = GSPS %>% mutate(age_c = age - mean(age), birth_cohort_c = birth_cohort- mean(birth_cohort))
+GSPS = inner_join(GSPS, GSPS %>% group_by(id) %>% summarize(birth_cohort = round(median(year-age))))
+GSPS = GSPS %>% mutate(age_c = age - mean(age), birth_cohort_c = birth_cohort - mean(birth_cohort))
 
 # Loading model 1 samples
 load(file ="Part1/Rdata/model1_samples.RData")
