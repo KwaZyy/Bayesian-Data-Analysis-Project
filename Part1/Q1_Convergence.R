@@ -7,12 +7,16 @@ library(lme4)
 
 ##### Reading data #####
 
-
+# Loading and modifying GSPS data
 GSPS = readRDS("Part1/Rdata/GSPS.RData")
 GSPS = inner_join(GSPS, GSPS %>% group_by(id) %>% summarize(birth_cohort = median(year-age)))
 GSPS = GSPS %>% mutate(age_c = age - mean(age), birth_cohort_c = birth_cohort- mean(birth_cohort))
+
+# Loading model 1 samples
 load(file ="Part1/Rdata/model1_samples.RData")
-load(file ="Part1/Rdata/model2_samples.RData")
+
+# Loading model 2 samples
+load(file ="Part1/Rdata/model2_block_samples.RData")
 
 ##### Model 1 ####
 
@@ -77,7 +81,7 @@ model2_c = glmer(
   data = GSPS,
   family = poisson(link = "log")
 )
-summary(model2_c) # Comparison against beta and sigma_b parameter estimates
+summary(model2_c) # Comparison against beta, gamma and sigma_b parameter estimates
 
 
 # Effective Sample Size
