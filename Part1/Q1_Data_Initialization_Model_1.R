@@ -9,7 +9,7 @@ library(extraDistr)
 
 GSPS = readRDS("Part1/Rdata/GSPS.RData")
 GSPS = inner_join(GSPS, GSPS %>% group_by(id) %>% summarize(birth_cohort = median(year-age)))
-GSPS = GSPS %>% mutate(age_c = age - mean(age), age_c2 = age_c^2)
+GSPS = GSPS %>% mutate(age_c = age - mean(age))
 N = nrow(GSPS)
 N_patient = length(unique(GSPS$id)) # Amount of patients
 
