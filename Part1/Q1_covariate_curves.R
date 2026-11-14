@@ -40,7 +40,7 @@ fit_summ_conditional = data.frame(x = x_grid,
 ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
-  labs(x = "Age", y = "Expected amount of doctor visits",
+  labs(x = "Age", y = "Expected amount of doctor visits in last three months",
     title = "Model 1 Conditional Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
 
@@ -60,6 +60,6 @@ fit_summ_marginal = data.frame(
 ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
-  labs(x = "Age", y = "Expected amount of doctor visits",
+  labs(x = "Age", y = "Expected amount of doctor visits in last three months",
        title = "Model 1 Marginal Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
