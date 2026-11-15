@@ -16,7 +16,7 @@ GSPS = GSPS %>% mutate(age_c = age - mean(age), birth_cohort_c = birth_cohort - 
 load(file ="Part1/Rdata/model1_samples.RData")
 
 # Loading model 2 samples
-load(file ="Part1/Rdata/model2_block_samples.RData")
+load(file ="Part1/Rdata/model2_samples.RData")
 
 ##### Model 1 ####
 
