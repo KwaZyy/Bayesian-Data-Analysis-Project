@@ -22,6 +22,9 @@ load(file ="Part1/Rdata/model2_samples.RData")
 
 # Trace plots
 plot(GSPS.sim1, trace = TRUE, density = FALSE)
+plot(GSPS.sim1[[1]], trace = TRUE, density = FALSE)
+plot(GSPS.sim1[[2]], trace = TRUE, density = FALSE)
+plot(GSPS.sim1[[3]], trace = TRUE, density = FALSE)
 
 # Density plots
 plot(GSPS.sim1, trace = FALSE, density = TRUE)
@@ -70,6 +73,9 @@ geweke.plot(GSPS.sim1[[3]],ask=FALSE)
 
 # Trace plots
 plot(GSPS.sim2, trace = TRUE, density = FALSE)
+plot(GSPS.sim2[[1]], trace = TRUE, density = FALSE)
+plot(GSPS.sim2[[2]], trace = TRUE, density = FALSE)
+plot(GSPS.sim2[[3]], trace = TRUE, density = FALSE)
 
 # Density plots
 plot(GSPS.sim2, trace = FALSE, density = TRUE)
