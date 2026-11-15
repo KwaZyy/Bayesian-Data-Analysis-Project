@@ -4,6 +4,7 @@ library("rjags")
 library(coda)
 library(tidyverse)
 library(lme4)
+library(xtable)
 
 ##### Reading data #####
 
@@ -44,7 +45,8 @@ effectiveSize(GSPS.sim1)
 # Summary of model
 summ_model1 = summary(GSPS.sim1)
 summ_model1
-
+xtable(as.data.frame(summ_model1[1]),digits=6)
+xtable(as.data.frame(summ_model1[2]),digits=6)
 # 5% MCSE against posterior SD ratio
 sd_vals = summ_model1$statistics[, "SD"]
 mcse_vals = summ_model1$statistics[, "Time-series SE"]
@@ -97,6 +99,8 @@ effectiveSize(GSPS.sim2)
 summ_model2 = summary(GSPS.sim2)
 summ_model2
 
+xtable(as.data.frame(summ_model2[1]),digits=6)
+xtable(as.data.frame(summ_model2[2]),digits=6)
 # 5% MCSE against posterior SD ratio
 sd_vals = summ_model2$statistics[, "SD"]
 mcse_vals = summ_model2$statistics[, "Time-series SE"]
