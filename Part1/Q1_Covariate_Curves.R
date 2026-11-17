@@ -39,14 +39,14 @@ fit_summ_conditional = data.frame(x = x_grid,
   lower  = apply(lambda_mat, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat, 1, quantile, probs = 0.975))
 
-
+png("Part1/Figures/model1_conditional_age_curve.png", width = 800, height = 600)
 ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
     title = "Model 1 Conditional Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
-
+dev.off()
 
 ## Marginal age curve ##
 
@@ -60,13 +60,14 @@ fit_summ_marginal = data.frame(
   lower  = apply(lambda_mat_marginal, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat_marginal, 1, quantile, probs = 0.975))
 
+png("Part1/Figures/model1_marginal_age_curve.png", width = 800, height = 600)
 ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
        title = "Model 1 Marginal Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
-
+dev.off()
 
 ##### Model 2 ####
 
@@ -84,7 +85,8 @@ sigma_b = samples[, "sigma_b"]
 
 x_grid = seq(min(GSPS$age_c), max(GSPS$age_c), length.out = 200)
 
-# Taking birth_cohort_c = 0 (birth_cohort = mean) implies C_i = 0, so gamma parameters disappear
+# Taking birth_cohort_c = 0 (birth_cohort = mean = 1944.297)
+# implies C_i = 0, so gamma parameters disappear
 log_lambda_mat = outer(x_grid, beta1, "*") +  outer(x_grid^2, beta2, "*") + 
   matrix(beta0, nrow = length(x_grid), ncol = length(beta0), byrow = TRUE)
 lambda_mat = exp(log_lambda_mat)
@@ -96,14 +98,14 @@ fit_summ_conditional = data.frame(x = x_grid,
                                   lower  = apply(lambda_mat, 1, quantile, probs = 0.025),
                                   upper  = apply(lambda_mat, 1, quantile, probs = 0.975))
 
-
+png("Part1/Figures/model2_conditional_age_curve.png", width = 800, height = 600)
 ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
        title = "Model 2 Conditional Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
-
+dev.off()
 
 ## Marginal age curve ##
 
@@ -117,40 +119,41 @@ fit_summ_marginal = data.frame(
   lower  = apply(lambda_mat_marginal, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat_marginal, 1, quantile, probs = 0.975))
 
+png("Part1/Figures/model2_marginal_age_curve.png", width = 800, height = 600)
 ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
        title = "Model 2 Marginal Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
-
+dev.off()
 
 ### Birth cohort curves ###
 
 x_grid = seq(min(GSPS$birth_cohort_c), max(GSPS$birth_cohort_c), length.out = 200)
 
-# Taking age_c = 0 (age = mean) implies A_i = 0, so beta1 and beta2 parameters disappear
+# Taking age_c = 0 (age = mean = 43.52569) implies A_i = 0, so beta1 and beta2 parameters disappear
 log_lambda_mat = outer(x_grid, gamma1, "*") +  outer(x_grid^2, gamma2, "*") + 
   matrix(beta0, nrow = length(x_grid), ncol = length(beta0), byrow = TRUE)
 lambda_mat = exp(log_lambda_mat)
 
-## Conditional age curve (average subject with random intercept b = 0) ##
+## Conditional birth cohort curve (average subject with random intercept b = 0) ##
 
 fit_summ_conditional = data.frame(x = x_grid,
                                   median = apply(lambda_mat, 1, median),
                                   lower  = apply(lambda_mat, 1, quantile, probs = 0.025),
                                   upper  = apply(lambda_mat, 1, quantile, probs = 0.975))
 
-
+png("Part1/Figures/model2_conditional_birth_cohort_curve.png", width = 800, height = 600)
 ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$birth_cohort), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
   labs(x = "Birth cohort", y = "Expected amount of doctor visits in last three months",
        title = "Model 2 Conditional Birth Cohort Curve With 95% Pointwise Credible Band") +
   theme_minimal()
+dev.off()
 
-
-## Marginal age curve ##
+## Marginal birth cohort curve ##
 
 # Multiplying by E[exp(b)]
 variance_correction = matrix(exp((sigma_b^2) / 2), nrow = length(x_grid), ncol = length(beta0), byrow = TRUE)
@@ -162,10 +165,11 @@ fit_summ_marginal = data.frame(
   lower  = apply(lambda_mat_marginal, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat_marginal, 1, quantile, probs = 0.975))
 
+png("Part1/Figures/model2_marginal_birth_cohort_curve.png", width = 800, height = 600)
 ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$birth_cohort), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
   labs(x = "Birth Cohort", y = "Expected amount of doctor visits in last three months",
        title = "Model 2 Marginal Birth Cohort Curve With 95% Pointwise Credible Band") +
   theme_minimal()
-
+dev.off()
