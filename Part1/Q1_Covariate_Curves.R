@@ -81,9 +81,9 @@ ggplot(fit_summ_conditional_model1, aes(x = x + mean(GSPS$age), y = median)) +
     aes(x = x + mean(GSPS$age), ymin = lower, ymax = upper, fill = "Marginal"),
     alpha = 0.2) + scale_color_manual(name = "Curve Type", values = c("Conditional" = "blue", "Marginal" = "darkred")) +
   scale_fill_manual(name = "Curve Type" , values = c("Conditional" = "blue", "Marginal" = "darkred")) +
-  labs(x = "Age", y = "Expected amount of doctor visits in last three months",
-       title = "Model 1 Age Curves With 95% Pointwise Credible Band") +
-  theme_minimal()
+  labs(x = "Age", y = "Expected amount of doctor visits in last three months") +
+  theme_minimal() + theme(panel.border = element_rect(),axis.text=element_text(size=16),
+                          axis.title=element_text(size=20,face="bold"))
 dev.off()
 
 ##### Model 2 ####
@@ -157,9 +157,9 @@ ggplot(fit_summ_conditional_age_model2, aes(x = x + mean(GSPS$age), y = median))
               aes(x = x + mean(GSPS$age), ymin = lower, ymax = upper, fill = "Marginal"),
               alpha = 0.2) + scale_color_manual(name = "Curve Type", values = c("Conditional" = "blue", "Marginal" = "darkred")) +
   scale_fill_manual(name = "Curve Type" , values = c("Conditional" = "blue", "Marginal" = "darkred")) +
-  labs(x = "Age", y = "Expected amount of doctor visits in last three months",
-       title = "Model 2 Age Curves With 95% Pointwise Credible Band") +
-  theme_minimal()
+  labs(x = "Age", y = "Expected amount of doctor visits in last three months") +
+  theme_minimal() + theme(panel.border = element_rect(),axis.text=element_text(size=16),
+                            axis.title=element_text(size=20,face="bold"))
 dev.off()
 
 
@@ -221,7 +221,7 @@ ggplot(fit_summ_conditional_birth_cohort_model2, aes(x = x + mean(GSPS$birth_coh
               aes(x = x + mean(GSPS$birth_cohort), ymin = lower, ymax = upper, fill = "Marginal"),
               alpha = 0.2) + scale_color_manual(name = "Curve Type", values = c("Conditional" = "blue", "Marginal" = "darkred")) +
   scale_fill_manual(name = "Curve Type" , values = c("Conditional" = "blue", "Marginal" = "darkred")) +
-  labs(x = "Birth Cohort", y = "Expected amount of doctor visits in last three months",
-       title = "Model 2 Birth Cohort Curves With 95% Pointwise Credible Band") +
-  theme_minimal()
+  labs(x = "Birth Cohort", y = "Expected amount of doctor visits in last three months") +
+  theme_minimal() + theme(panel.border = element_rect(),axis.text=element_text(size=16),
+                          axis.title=element_text(size=20,face="bold"))
 dev.off()
