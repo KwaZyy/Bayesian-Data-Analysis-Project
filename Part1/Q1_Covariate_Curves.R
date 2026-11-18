@@ -34,13 +34,13 @@ lambda_mat = exp(log_lambda_mat)
 
 ## Conditional age curve (average subject with random intercept b = 0) ##
 
-fit_summ_conditional = data.frame(x = x_grid,
+fit_summ_conditional_model1 = data.frame(x = x_grid,
   median = apply(lambda_mat, 1, median),
   lower  = apply(lambda_mat, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat, 1, quantile, probs = 0.975))
 
 png("Part1/Figures/model1_conditional_age_curve.png", width = 800, height = 600)
-ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$age), y = median)) +
+ggplot(fit_summ_conditional_model1, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
@@ -54,18 +54,35 @@ dev.off()
 variance_correction = matrix(exp((sigma_b^2) / 2), nrow = length(x_grid), ncol = length(beta0), byrow = TRUE)
 lambda_mat_marginal = exp(log_lambda_mat) * variance_correction
 
-fit_summ_marginal = data.frame(
+fit_summ_marginal_model1 = data.frame(
   x = x_grid,
   median = apply(lambda_mat_marginal, 1, median),
   lower  = apply(lambda_mat_marginal, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat_marginal, 1, quantile, probs = 0.975))
 
 png("Part1/Figures/model1_marginal_age_curve.png", width = 800, height = 600)
-ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$age), y = median)) +
+ggplot(fit_summ_marginal_model1, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
        title = "Model 1 Marginal Age Curve With 95% Pointwise Credible Band") +
+  theme_minimal()
+dev.off()
+
+## Both curves plotted ##
+
+png("Part1/Figures/model1_age_curves.png", width = 800, height = 600)
+ggplot(fit_summ_conditional_model1, aes(x = x + mean(GSPS$age), y = median)) +
+  geom_line(aes(color = "Conditional"), linewidth = 1) +
+  geom_ribbon(aes(ymin = lower, ymax = upper, fill = "Conditional"), alpha = 0.2) +
+  geom_line(data = fit_summ_marginal_model1,
+            aes(x = x + mean(GSPS$age),y = median, color = "Marginal"),linewidth = 1) +
+  geom_ribbon(data = fit_summ_marginal_model1,
+    aes(x = x + mean(GSPS$age), ymin = lower, ymax = upper, fill = "Marginal"),
+    alpha = 0.2) + scale_color_manual(name = "Curve Type", values = c("Conditional" = "blue", "Marginal" = "darkred")) +
+  scale_fill_manual(name = "Curve Type" , values = c("Conditional" = "blue", "Marginal" = "darkred")) +
+  labs(x = "Age", y = "Expected amount of doctor visits in last three months",
+       title = "Model 1 Age Curves With 95% Pointwise Credible Band") +
   theme_minimal()
 dev.off()
 
@@ -93,13 +110,13 @@ lambda_mat = exp(log_lambda_mat)
 
 ## Conditional age curve (average subject with random intercept b = 0) ##
 
-fit_summ_conditional = data.frame(x = x_grid,
+fit_summ_conditional_age_model2 = data.frame(x = x_grid,
                                   median = apply(lambda_mat, 1, median),
                                   lower  = apply(lambda_mat, 1, quantile, probs = 0.025),
                                   upper  = apply(lambda_mat, 1, quantile, probs = 0.975))
 
 png("Part1/Figures/model2_conditional_age_curve.png", width = 800, height = 600)
-ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$age), y = median)) +
+ggplot(fit_summ_conditional_age_model2, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
@@ -113,20 +130,38 @@ dev.off()
 variance_correction = matrix(exp((sigma_b^2) / 2), nrow = length(x_grid), ncol = length(beta0), byrow = TRUE)
 lambda_mat_marginal = exp(log_lambda_mat) * variance_correction
 
-fit_summ_marginal = data.frame(
+fit_summ_marginal_age_model2 = data.frame(
   x = x_grid,
   median = apply(lambda_mat_marginal, 1, median),
   lower  = apply(lambda_mat_marginal, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat_marginal, 1, quantile, probs = 0.975))
 
 png("Part1/Figures/model2_marginal_age_curve.png", width = 800, height = 600)
-ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$age), y = median)) +
+ggplot(fit_summ_marginal_age_model2, aes(x = x+mean(GSPS$age), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
   labs(x = "Age", y = "Expected amount of doctor visits in last three months",
        title = "Model 2 Marginal Age Curve With 95% Pointwise Credible Band") +
   theme_minimal()
 dev.off()
+
+## Both curves plotted ##
+
+png("Part1/Figures/model2_age_curves.png", width = 800, height = 600)
+ggplot(fit_summ_conditional_age_model2, aes(x = x + mean(GSPS$age), y = median)) +
+  geom_line(aes(color = "Conditional"), linewidth = 1) +
+  geom_ribbon(aes(ymin = lower, ymax = upper, fill = "Conditional"), alpha = 0.2) +
+  geom_line(data = fit_summ_marginal_age_model2,
+            aes(x = x + mean(GSPS$age),y = median, color = "Marginal"),linewidth = 1) +
+  geom_ribbon(data = fit_summ_marginal_age_model2,
+              aes(x = x + mean(GSPS$age), ymin = lower, ymax = upper, fill = "Marginal"),
+              alpha = 0.2) + scale_color_manual(name = "Curve Type", values = c("Conditional" = "blue", "Marginal" = "darkred")) +
+  scale_fill_manual(name = "Curve Type" , values = c("Conditional" = "blue", "Marginal" = "darkred")) +
+  labs(x = "Age", y = "Expected amount of doctor visits in last three months",
+       title = "Model 2 Age Curves With 95% Pointwise Credible Band") +
+  theme_minimal()
+dev.off()
+
 
 ### Birth cohort curves ###
 
@@ -139,13 +174,13 @@ lambda_mat = exp(log_lambda_mat)
 
 ## Conditional birth cohort curve (average subject with random intercept b = 0) ##
 
-fit_summ_conditional = data.frame(x = x_grid,
+fit_summ_conditional_birth_cohort_model2 = data.frame(x = x_grid,
                                   median = apply(lambda_mat, 1, median),
                                   lower  = apply(lambda_mat, 1, quantile, probs = 0.025),
                                   upper  = apply(lambda_mat, 1, quantile, probs = 0.975))
 
 png("Part1/Figures/model2_conditional_birth_cohort_curve.png", width = 800, height = 600)
-ggplot(fit_summ_conditional, aes(x = x+mean(GSPS$birth_cohort), y = median)) +
+ggplot(fit_summ_conditional_birth_cohort_model2, aes(x = x+mean(GSPS$birth_cohort), y = median)) +
   geom_line(color = "blue", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "blue") +
   labs(x = "Birth cohort", y = "Expected amount of doctor visits in last three months",
@@ -159,17 +194,34 @@ dev.off()
 variance_correction = matrix(exp((sigma_b^2) / 2), nrow = length(x_grid), ncol = length(beta0), byrow = TRUE)
 lambda_mat_marginal = exp(log_lambda_mat) * variance_correction
 
-fit_summ_marginal = data.frame(
+fit_summ_marginal_birth_cohort_model2 = data.frame(
   x = x_grid,
   median = apply(lambda_mat_marginal, 1, median),
   lower  = apply(lambda_mat_marginal, 1, quantile, probs = 0.025),
   upper  = apply(lambda_mat_marginal, 1, quantile, probs = 0.975))
 
 png("Part1/Figures/model2_marginal_birth_cohort_curve.png", width = 800, height = 600)
-ggplot(fit_summ_marginal, aes(x = x+mean(GSPS$birth_cohort), y = median)) +
+ggplot(fit_summ_marginal_birth_cohort_model2, aes(x = x+mean(GSPS$birth_cohort), y = median)) +
   geom_line(color = "darkred", linewidth = 1) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, fill = "darkred") +
   labs(x = "Birth Cohort", y = "Expected amount of doctor visits in last three months",
        title = "Model 2 Marginal Birth Cohort Curve With 95% Pointwise Credible Band") +
+  theme_minimal()
+dev.off()
+
+## Both curves plotted ##
+
+png("Part1/Figures/model2_birth_cohort_curves.png", width = 800, height = 600)
+ggplot(fit_summ_conditional_birth_cohort_model2, aes(x = x + mean(GSPS$birth_cohort), y = median)) +
+  geom_line(aes(color = "Conditional"), linewidth = 1) +
+  geom_ribbon(aes(ymin = lower, ymax = upper, fill = "Conditional"), alpha = 0.2) +
+  geom_line(data = fit_summ_marginal_birth_cohort_model2,
+            aes(x = x + mean(GSPS$birth_cohort),y = median, color = "Marginal"),linewidth = 1) +
+  geom_ribbon(data = fit_summ_marginal_birth_cohort_model2,
+              aes(x = x + mean(GSPS$birth_cohort), ymin = lower, ymax = upper, fill = "Marginal"),
+              alpha = 0.2) + scale_color_manual(name = "Curve Type", values = c("Conditional" = "blue", "Marginal" = "darkred")) +
+  scale_fill_manual(name = "Curve Type" , values = c("Conditional" = "blue", "Marginal" = "darkred")) +
+  labs(x = "Birth Cohort", y = "Expected amount of doctor visits in last three months",
+       title = "Model 2 Birth Cohort Curves With 95% Pointwise Credible Band") +
   theme_minimal()
 dev.off()
