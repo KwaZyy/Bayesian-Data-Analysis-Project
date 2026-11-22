@@ -22,9 +22,10 @@ my.data = list(docvis=GSPS$docvis,id = GSPS$id, age_c=GSPS$age_c,
 set.seed(4815)
 ## Starting values
 my.inits <- function() {
+  sigma_b_init = rhnorm(1, sigma = sqrt(5))
   list(
     beta  = rnorm(3, 0, 1),
-    sigma_b = rhnorm(1,sigma=sqrt(5))
+    tau_b = 1 / (sigma_b_init^2)
   )
 }
 
