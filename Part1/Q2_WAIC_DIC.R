@@ -1,5 +1,6 @@
 ##### Packages #####
 
+library(rjags)
 library(tidyverse)
 library(statmod)
 
@@ -177,8 +178,11 @@ calculate_model_criteria = function(MCMC_samples, model2 = FALSE, S = 5000, Q = 
 
 ##### Model 1 #####
 
+
+samples1 = as.matrix(as.mcmc.list(GSPS.sim1))
+
 results_model1 = calculate_model_criteria(
-  MCMC_samples = GSPS.sim1,
+  MCMC_samples = samples1,
   model2 = FALSE,
   S = 5000,
   Q = 80,
@@ -187,8 +191,10 @@ results_model1 = calculate_model_criteria(
 
 ##### Model 2 #####
 
+samples2 = as.matrix(as.mcmc.list(GSPS.sim2))
+
 results_model2 = calculate_model_criteria(
-  MCMC_samples = GSPS.sim2,
+  MCMC_samples = samples2,
   model2 = TRUE,
   S = 5000,
   Q = 80,
