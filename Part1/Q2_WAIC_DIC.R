@@ -181,7 +181,7 @@ results_model1 = calculate_model_criteria(
   MCMC_samples = GSPS.sim1,
   model2 = FALSE,
   S = 5000,
-  Q = 40,
+  Q = 80,
   seed = 108
 )
 
@@ -191,7 +191,7 @@ results_model2 = calculate_model_criteria(
   MCMC_samples = GSPS.sim2,
   model2 = TRUE,
   S = 5000,
-  Q = 40,
+  Q = 80,
   seed = 108
 )
 
