@@ -3,6 +3,7 @@
 library(rjags)
 library(tidyverse)
 library(statmod)
+library(xtable)
 
 ##### Read and prepare data #####
 
@@ -185,8 +186,8 @@ results_model1 = calculate_model_criteria(
   MCMC_samples = samples1,
   model2 = FALSE,
   S = 5000,
-  Q = 80,
-  seed = 108
+  Q = 250,
+  seed = 850
 )
 
 ##### Model 2 #####
@@ -197,8 +198,8 @@ results_model2 = calculate_model_criteria(
   MCMC_samples = samples2,
   model2 = TRUE,
   S = 5000,
-  Q = 80,
-  seed = 108
+  Q = 250,
+  seed = 103
 )
 
 ##### Results #####
@@ -210,9 +211,13 @@ results_table = data.frame(
   DIC = c(results_model1$DIC$DIC, results_model2$DIC$DIC),
   p_D = c(results_model1$DIC$p_D, results_model2$DIC$p_D))
 
+
+save(results_model1, results_model2, results_table, file = "Part1/Rdata/Q2_results.RData")
+# load(file ="Part1/Rdata/Q2_results.RData") # UNCOMMENT SO YOU DO NOT HAVE TO RUN THE CODE
+
 print(results_table)
+xtable(results_table)
 
 # Additional DIC details
 results_model1$DIC
 results_model2$DIC
-
