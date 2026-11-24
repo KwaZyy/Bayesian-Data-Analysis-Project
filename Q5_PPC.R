@@ -104,7 +104,7 @@ plot_zero_count = function(model_ppc, model_name) {
   y_max = max(hist_data$y, na.rm = TRUE)
   x_span = diff(range(c(df$T_stat, T_obs), na.rm = TRUE))
   
-  label_text = paste0("Observed statistic\n(", round(T_obs, 3), ")")
+  label_text = paste0("Observed prop. of zero counts \n(", round(T_obs, 3), ")")
   
   p = ggplot(df, aes(x = T_stat)) +
     geom_histogram(aes(y = after_stat(count / sum(count))), fill = "skyblue",
