@@ -30,12 +30,14 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, seed=512) {
   
   samples = as.matrix(MCMC_samples)
   
+  
+  # Check that enough posterior draws are available
+  S = min(S, nrow(samples))
+  
   T_zero_rep = numeric(S)
   T_dist_rep = numeric(S)
   y_rep_mat  = matrix(NA, nrow = N, ncol = S)
   
-  # Check that enough posterior draws are available
-  S = min(S, nrow(samples))
   
   # Extract posterior parameters
   beta0 = samples[, "beta[1]"]
@@ -83,7 +85,7 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, seed=512) {
   p_dist = mean(T_dist_rep >= T_dist_obs)
 
   
-  Dist = list(T_stat = T_dist_rep, p = p_dist, T_obs = T_zero_obs)
+  Dist = list(T_stat = T_dist_rep, p = p_dist, T_obs = T_dist_obs)
   Zero = list(T_stat = T_zero_rep, p = p_zero, T_obs = T_zero_obs)
   list(Dist = Dist, Zero =  Zero, y_rep_mat = y_rep_mat)
 }
