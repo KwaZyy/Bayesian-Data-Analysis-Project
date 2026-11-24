@@ -123,7 +123,7 @@ plot_zero_count(model1_ppc, "Model 1")
 plot_zero_count(model2_ppc, "Model 2")
 
 
-plot_density = function(model_ppc, model_name, S_plot = 100) {
+plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$docvis)+1) {
   S = length(model_ppc$Dist$T_stat)
   n_plot = min(S, S_plot)
   
@@ -132,7 +132,8 @@ plot_density = function(model_ppc, model_name, S_plot = 100) {
   max_y = max(c(dens_obs$y, sapply(rep_dens, function(d) max(d$y))))
   
   plot(dens_obs, lwd = 3, col = "black", main = paste("Posterior predictive check:", model_name),
-    xlab = "Number of doctor visits", ylab = "Density", ylim = c(0, max_y * 1.1))
+    xlab = "Number of doctor visits", ylab = "Density",
+    xlim = c(0, xmax), ylim = c(0, max_y * 1.1))
 
   for (d in rep_dens) {
     lines(d, col = adjustcolor("blue", alpha.f = 0.2))
@@ -142,6 +143,6 @@ plot_density = function(model_ppc, model_name, S_plot = 100) {
     col = c("black", adjustcolor("blue", alpha.f = 0.6)), lwd = c(3, 1.5), bty = "n")
 }
 
-plot_density(model1_ppc, "Model 1", S_plot = 100)
-plot_density(model2_ppc, "Model 2", S_plot = 100)
+plot_density(model1_ppc, "Model 1", S_plot = 100, xmax = 15)
+plot_density(model2_ppc, "Model 2", S_plot = 100, xmax = 15)
 
