@@ -71,8 +71,8 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, see
     y_rep = rpois(N, lambda = lambda)
     if (s <= ncol(y_rep_keep_mat)) y_rep_keep_mat[, s] = y_rep
     
-    T_rep[s, ] = c(mean(y_rep == 0), var(y_rep) / mean(y_rep))
-    freq_rep[, s] = tabulate(pmin(y_rep, K) + 1, nbins = K + 1) / N
+    T_rep[s, ] = c(mean(y_rep == 0), var(y_rep) / mean(y_rep)) # Repeated statistic
+    freq_rep[, s] = tabulate(pmin(y_rep, K) + 1, nbins = K + 1) / N # Repeated frequencies
   }
   
   y = GSPS$docvis
@@ -81,6 +81,7 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, see
   freq_obs = tabulate(pmin(y, K) + 1, nbins = K + 1) / N # Observed frequencies
   p_one = sapply(stats, function(k) mean(T_rep[, k] >= T_obs[k])) # One sided
   p_two = pmin(1, 2 * pmin(p_one, 1 - p_one)) # Two sided
+  names(p_two) = names(p_one)
   
   list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
        freq_rep = freq_rep, freq_obs = freq_obs, y_rep_keep_mat = y_rep_keep_mat)
@@ -89,36 +90,39 @@ model1_ppc = ppc_poisson(samples1, S = 5000, seed = 512)
 model2_ppc = ppc_poisson(samples2, model2=TRUE, S = 5000, seed = 3817)
 
 
-plot_zero_count = function(model_ppc, model_name) {
-  df = data.frame(T_stat = model_ppc$T_rep[, "zero"])
-  T_obs = model_ppc$T_obs["zero"]
+hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 75) {
+  df = data.frame(T_stat = model_ppc$T_rep[, stat])
+  T_obs = model_ppc$T_obs[stat]
   
   # Compute histogram heights first so we can place the label cleanly near the top
   hist_data = ggplot_build(
     ggplot(df, aes(x = T_stat)) +
-      geom_histogram(aes(y = after_stat(count / sum(count))), bins = 75)
+      geom_histogram(aes(y = after_stat(count / sum(count))), bins = bins)
   )$data[[1]]
   
   y_max = max(hist_data$y, na.rm = TRUE)
   x_span = diff(range(c(df$T_stat, T_obs), na.rm = TRUE))
   
-  label_text = paste0("Observed prop. of zero counts \n(", round(T_obs, 3), ")")
+  plot_title = paste0(model_name," (Observed statistic: ",round(T_obs, 3), ", p_one = ",
+                      model_ppc$p_one[stat], " p_two = ",
+                      model_ppc$p_two[stat],")")
   
   p = ggplot(df, aes(x = T_stat)) +
     geom_histogram(aes(y = after_stat(count / sum(count))), fill = "skyblue",
-      col = "black", bins = 75) +
+      col = "black", bins = bins) +
     geom_vline(xintercept = T_obs, color = "red", linewidth = 1, linetype = "dashed") +
-    annotate("text", x = T_obs - 0.015 * x_span, y = 0.92 * y_max, label = label_text,
-             color = "red", hjust = 1, vjust = 1, size = 3.5) +
-    labs(title = model_name, x = "Proportion of zero doctor visits", y = "Proportion of draws") +
+    labs(title = plot_title, x = xlabel, y = "Proportion of draws") +
     theme_bw() + theme(legend.position = "none")
+  if (!is.na(xmax)) { p = p + scale_x_continuous(limits = c(NA, xmax))}
   
   print(p)
   invisible(p)
 }
 
-plot_zero_count(model1_ppc, "Model 1")
-plot_zero_count(model2_ppc, "Model 2")
+hist_ppc_stat(model1_ppc, "Model 1", "zero", "Prop. of zero doctor visits")
+hist_ppc_stat(model1_ppc, "Model 1", "dist", "E[Y]/Var(Y)",30)
+hist_ppc_stat(model2_ppc, "Model 2", "zero", "Prop. of zero doctor visits")
+hist_ppc_stat(model2_ppc, "Model 2", "dist", "E[Y]/Var(Y)",30)
 
 
 plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$docvis)+1) {
