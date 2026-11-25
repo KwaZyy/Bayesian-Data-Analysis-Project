@@ -26,7 +26,7 @@ samples2 = as.matrix(as.mcmc.list(GSPS.sim2))
 
 
 
-ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, seed=512) {
+ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, seed=512) {
   
   samples = as.matrix(MCMC_samples)
   
@@ -36,19 +36,21 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, seed=512) {
   
   T_zero_rep = numeric(S)
   T_dist_rep = numeric(S)
-  y_rep_mat  = matrix(NA, nrow = N, ncol = S)
+
+  # Stats to keep
+  stats = c("zero", "dist")
+  K = 15 # Bins to have in histogram, bin for 0,1, ..., K-1, K+
+  T_rep = matrix(NA_real_, S, length(stats), dimnames = list(NULL, stats))
+  freq_rep = matrix(NA_real_, K + 1, S)
+  
+  # How many samples of Y_it to keep
+  y_rep_keep_mat = matrix(NA_integer_, N, min(S_keep, S)) 
   
   
   # Extract posterior parameters
-  beta0 = samples[, "beta[1]"]
-  beta1 = samples[, "beta[2]"]
-  beta2 = samples[, "beta[3]"]
+  beta0 = samples[, "beta[1]"]; beta1 = samples[, "beta[2]"]; beta2 = samples[, "beta[3]"]
   sigma_b = samples[, "sigma_b"]
-  
-  if (model2) {
-    gamma1 = samples[, "gamma[1]"]
-    gamma2 = samples[, "gamma[2]"]
-  }
+  if (model2) { gamma1 = samples[, "gamma[1]"]; gamma2 = samples[, "gamma[2]"] }
   
   set.seed(seed)
   draw_idx = sample.int(nrow(samples), S)
@@ -56,46 +58,40 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, seed=512) {
   for (s in seq_len(S)) {
     
     j = draw_idx[s]
-    
     b = rnorm(N_patient, mean = 0, sd = sigma_b[j])
     
     # Linear predictor, excluding random intercept
-    log_lambda = beta0[j] +
-      beta1[j] * GSPS$age_c +
-      beta2[j] * GSPS$age_c^2 + b[GSPS$id]
+    log_lambda = beta0[j] + beta1[j] * GSPS$age_c + beta2[j] * GSPS$age_c^2 + b[GSPS$id]
     
     if (model2) {
-      log_lambda = log_lambda +
-        gamma1[j] * GSPS$birth_cohort_c +
-        gamma2[j] * GSPS$birth_cohort_c^2
+      log_lambda = log_lambda + gamma1[j] * GSPS$birth_cohort_c + gamma2[j] * GSPS$birth_cohort_c^2
     }
     
     lambda = exp(log_lambda)
     y_rep = rpois(N, lambda = lambda)
-    y_rep_mat[, s] = y_rep
-
-    T_zero_rep[s] = mean(y_rep == 0)
-    T_dist_rep[s] = var(y_rep) / mean(y_rep)
+    if (s <= ncol(y_rep_keep_mat)) y_rep_keep_mat[, s] = y_rep
+    
+    T_rep[s, ] = c(mean(y_rep == 0), var(y_rep) / mean(y_rep))
+    freq_rep[, s] = tabulate(pmin(y_rep, K) + 1, nbins = K + 1) / N
   }
   
-  T_zero_obs = mean(GSPS$docvis == 0)
-  T_dist_obs = var(GSPS$docvis) / mean(GSPS$docvis)
+  y = GSPS$docvis
   
-  p_zero = mean(T_zero_rep >= T_zero_obs)
-  p_dist = mean(T_dist_rep >= T_dist_obs)
-
+  T_obs = c(zero = mean(y == 0), dist = var(y) / mean(y)) # Observed statistic
+  freq_obs = tabulate(pmin(y, K) + 1, nbins = K + 1) / N # Observed frequencies
+  p_one = sapply(stats, function(k) mean(T_rep[, k] >= T_obs[k])) # One sided
+  p_two = pmin(1, 2 * pmin(p_one, 1 - p_one)) # Two sided
   
-  Dist = list(T_stat = T_dist_rep, p = p_dist, T_obs = T_dist_obs)
-  Zero = list(T_stat = T_zero_rep, p = p_zero, T_obs = T_zero_obs)
-  list(Dist = Dist, Zero =  Zero, y_rep_mat = y_rep_mat)
+  list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
+       freq_rep = freq_rep, freq_obs = freq_obs, y_rep_keep_mat = y_rep_keep_mat)
 }
 model1_ppc = ppc_poisson(samples1, S = 5000, seed = 512)
 model2_ppc = ppc_poisson(samples2, model2=TRUE, S = 5000, seed = 3817)
 
 
 plot_zero_count = function(model_ppc, model_name) {
-  df = data.frame(T_stat = model_ppc$Zero$T_stat)
-  T_obs = model_ppc$Zero$T_obs
+  df = data.frame(T_stat = model_ppc$T_rep[, "zero"])
+  T_obs = model_ppc$T_obs["zero"]
   
   # Compute histogram heights first so we can place the label cleanly near the top
   hist_data = ggplot_build(
@@ -126,11 +122,11 @@ plot_zero_count(model2_ppc, "Model 2")
 
 
 plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$docvis)+1) {
-  S = length(model_ppc$Dist$T_stat)
-  n_plot = min(S, S_plot)
+  S_keep = ncol(model_ppc$y_rep_keep_mat)
+  n_plot = min(S_keep, S_plot)
   
   dens_obs = density(GSPS$docvis)
-  rep_dens = lapply(seq_len(n_plot), function(s) density(model_ppc$y_rep_mat[, s]))
+  rep_dens = lapply(seq_len(n_plot), function(s) density(model_ppc$y_rep_keep_mat[, s]))
   max_y = max(c(dens_obs$y, sapply(rep_dens, function(d) max(d$y))))
   
   plot(dens_obs, lwd = 3, col = "black", main = paste("Posterior predictive check:", model_name),
