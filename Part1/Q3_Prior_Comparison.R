@@ -54,49 +54,82 @@ load(file ="Part1/Rdata/model2_samples.RData") # HalfNormal
 load(file ="Part1/Rdata/model2_pc_samples.RData") # Penalized-Complexity
 load(file ="Part1/Rdata/model2_half_t_samples.RData") # Half-t
 
+##### Function for checking convergence ####
+
+convergence_plots = function(GSPS.sim) {
+  
+  readline("Press Enter to see the trace plots...")
+  traceplot(GSPS.sim, density = FALSE)
+  
+  readline("Press Enter to see the Gelman plot...")
+  gelman.plot(GSPS.sim, ask = FALSE)
+  
+  for (i in 1:length(GSPS.sim)) {
+    readline(paste("Press Enter to see the Geweke plot for chain", i, "..."))
+    geweke.plot(GSPS.sim[[i]], ask = FALSE)
+  }
+}
+convergence_diagnostics = function(GSPS.sim) {
+ 
+  summ_model = summary(GSPS.sim)
+
+  sd_vals = summ_model$statistics[, "SD"]
+  mcse_vals = summ_model$statistics[, "Time-series SE"]
+
+  list(summary = summary(GSPS.sim), MCSE_posterior_SD_ratio = mcse_vals / sd_vals,
+       effective_sample_size = effectiveSize(GSPS.sim),
+       gelman = gelman.diag(GSPS.sim), geweke.diag(GSPS.sim))
+}
+
+
 ##### Model 1 ####
 
 ### Gamma ###
 
-traceplot(GSPS.sim1_gamma, density=FALSE)
-summ_model1_gamma = summary(GSPS.sim1_gamma)
-summ_model1_gamma
-xtable(as.data.frame(summ_model1_gamma[1]),digits=6)
-xtable(as.data.frame(summ_model1_gamma[2]),digits=6)
+convergence_plots(GSPS.sim1_gamma)
+gamma_diagnostic = convergence_diagnostics(GSPS.sim1_gamma)
+gamma_diagnostic
+
+xtable(as.data.frame(gamma_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(gamma_diagnostic$summary[2]),digits=6)
 
 ### Uniform ###
 
-traceplot(GSPS.sim1_uniform, density=FALSE)
-summ_model1_uniform = summary(GSPS.sim1_uniform)
-summ_model1_uniform
-xtable(as.data.frame(summ_model1_uniform[1]),digits=6)
-xtable(as.data.frame(summ_model1_uniform[2]),digits=6)
+convergence_plots(GSPS.sim1_uniform)
+uniform_diagnostic = convergence_diagnostics(GSPS.sim1_uniform)
+uniform_diagnostic
 
-### HalfNormal ###
+xtable(as.data.frame(uniform_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
 
-traceplot(GSPS.sim1, density=FALSE)
-summ_model1 = summary(GSPS.sim1)
-summ_model1
-xtable(as.data.frame(summ_model1[1]),digits=6)
-xtable(as.data.frame(summ_model1[2]),digits=6)
 
+### HalfNormal (default) ###
+
+convergence_plots(GSPS.sim1)
+half_normal_diagnostic = convergence_diagnostics(GSPS.sim1)
+half_normal_diagnostic
+
+xtable(as.data.frame(half_normal_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(half_normal_diagnostic$summary[2]),digits=6)
 ### Penalized-Complexity ###
 
-traceplot(GSPS.sim1_pc, density=FALSE)
-summ_model1_pc = summary(GSPS.sim1_pc)
-summ_model1_pc
-xtable(as.data.frame(summ_model1_pc[1]),digits=6)
-xtable(as.data.frame(summ_model1_pc[2]),digits=6)
+convergence_plots(GSPS.sim1_pc)
+pc_diagnostic = convergence_diagnostics(GSPS.sim1_pc)
+pc_diagnostic
+
+xtable(as.data.frame(pc_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(pc_diagnostic$summary[2]),digits=6)
 
 ### Half-t ###
 
-traceplot(GSPS.sim1_half_t, density=FALSE)
-summ_model1_half_t = summary(GSPS.sim1_half_t)
-summ_model1_half_t
-xtable(as.data.frame(summ_model1_half_t[1]),digits=6)
-xtable(as.data.frame(summ_model1_half_t[2]),digits=6)
+convergence_plots(GSPS.sim1_half_t)
+half_t_diagnostic = convergence_diagnostics(GSPS.sim1_half_t)
+half_t_diagnostic
 
-### Density plots ###
+xtable(as.data.frame(half_t_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(half_t_diagnostic$summary[2]),digits=6)
+
+### Density plots of posterior sigma_b distribution ###
 
 plot(density(as.matrix(as.mcmc.list(GSPS.sim1))[, "sigma_b"]), col="black")
 lines(density(as.matrix(as.mcmc.list(GSPS.sim1_gamma))[, "sigma_b"]), col="red")
@@ -108,46 +141,50 @@ lines(density(as.matrix(as.mcmc.list(GSPS.sim1_half_t))[, "sigma_b"]), col="yell
 
 ### Gamma ###
 
-traceplot(GSPS.sim2_gamma, density=FALSE)
-summ_model2_gamma = summary(GSPS.sim2_gamma)
-summ_model2_gamma
-xtable(as.data.frame(summ_model2_gamma[1]),digits=6)
-xtable(as.data.frame(summ_model2_gamma[2]),digits=6)
+convergence_plots(GSPS.sim2_gamma)
+gamma_diagnostic = convergence_diagnostics(GSPS.sim2_gamma)
+gamma_diagnostic
+
+xtable(as.data.frame(gamma_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(gamma_diagnostic$summary[2]),digits=6)
 
 ### Uniform ###
 
-traceplot(GSPS.sim2_uniform, density=FALSE)
-summ_model2_uniform = summary(GSPS.sim2_uniform)
-summ_model2_uniform
-xtable(as.data.frame(summ_model2_uniform[1]),digits=6)
-xtable(as.data.frame(summ_model2_uniform[2]),digits=6)
+convergence_plots(GSPS.sim2_uniform)
+uniform_diagnostic = convergence_diagnostics(GSPS.sim2_uniform)
+uniform_diagnostic
 
-### HalfNormal ###
+xtable(as.data.frame(uniform_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
 
-traceplot(GSPS.sim2, density=FALSE)
-summ_model2 = summary(GSPS.sim2)
-summ_model2
-xtable(as.data.frame(summ_model2[1]),digits=6)
-xtable(as.data.frame(summ_model2[2]),digits=6)
 
+### HalfNormal (default) ###
+
+convergence_plots(GSPS.sim2)
+half_normal_diagnostic = convergence_diagnostics(GSPS.sim2)
+half_normal_diagnostic
+
+xtable(as.data.frame(half_normal_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(half_normal_diagnostic$summary[2]),digits=6)
 ### Penalized-Complexity ###
 
-traceplot(GSPS.sim2_pc, density=FALSE)
-summ_model2_pc = summary(GSPS.sim2_pc)
-summ_model2_pc
-xtable(as.data.frame(summ_model2_pc[1]),digits=6)
-xtable(as.data.frame(summ_model2_pc[2]),digits=6)
+convergence_plots(GSPS.sim2_pc)
+pc_diagnostic = convergence_diagnostics(GSPS.sim2_pc)
+pc_diagnostic
+
+xtable(as.data.frame(pc_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(pc_diagnostic$summary[2]),digits=6)
 
 ### Half-t ###
 
-traceplot(GSPS.sim2_half_t, density=FALSE)
-summ_model2_half_t = summary(GSPS.sim2_half_t)
-summ_model2_half_t
-xtable(as.data.frame(summ_model2_half_t[1]),digits=6)
-xtable(as.data.frame(summ_model2_half_t[2]),digits=6)
+convergence_plots(GSPS.sim2_half_t)
+half_t_diagnostic = convergence_diagnostics(GSPS.sim2_half_t)
+half_t_diagnostic
 
+xtable(as.data.frame(half_t_diagnostic$summary[1]),digits=6)
+xtable(as.data.frame(half_t_diagnostic$summary[2]),digits=6)
 
-### Density plots ###
+### Density plots of posterior sigma_b distribution ###
 
 plot(density(as.matrix(as.mcmc.list(GSPS.sim2))[, "sigma_b"]), col="black")
 lines(density(as.matrix(as.mcmc.list(GSPS.sim2_gamma))[, "sigma_b"]), col="red")
