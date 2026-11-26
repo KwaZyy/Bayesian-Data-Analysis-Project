@@ -34,7 +34,7 @@ my.inits <- function() {
 ## This compiles and initializes the model:
 
 # It is worth noting that JAGS automatically has a burn-in of 1000
-jags = jags.model(file="Part1/model2_half_t_winbugs.txt",
+jags = jags.model(file="Part1/WinBUGS/model2_half_t_winbugs.txt",
                   data = my.data,
                   inits = my.inits,
                   n.chains = 3)
