@@ -25,12 +25,11 @@ load("Part1/Rdata/model2_samples.RData")
 samples2 = as.matrix(as.mcmc.list(GSPS.sim2))
 
 
+##### Function for retaining posterior predictive checks ####
 
 ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K = 15, seed=512) {
   
   samples = as.matrix(MCMC_samples)
-  
-  
   # Check that enough posterior draws are available
   S = min(S, nrow(samples))
   
@@ -88,9 +87,12 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K =
        freq_rep = freq_rep, freq_obs = freq_obs, y_rep_keep_mat = y_rep_keep_mat,
        K = K)
 }
+
 model1_ppc = ppc_poisson(samples1, S = 5000, seed = 512)
 model2_ppc = ppc_poisson(samples2, model2=TRUE, S = 5000, seed = 3817)
 
+
+##### Function for histograms of test statistics ####
 
 hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 75) {
   df = data.frame(T_stat = model_ppc$T_rep[, stat])
@@ -127,6 +129,9 @@ hist_ppc_stat(model2_ppc, "Model 2", "zero", "Prop. of zero doctor visits")
 hist_ppc_stat(model2_ppc, "Model 2", "dist", "E[Y]/Var(Y)",30)
 
 
+##### Histogram of observed and predicted doctor visits in dataset ####
+
+
 hist_freq = function(model_ppc, model_name) {
   K = model_ppc$K
   df = data.frame(count = factor(c(0:(K - 1), paste0(K, "+")), levels = c(0:(K - 1), paste0(K, "+"))),
@@ -144,6 +149,8 @@ hist_freq = function(model_ppc, model_name) {
 
 hist_freq(model1_ppc, "Model 1")
 hist_freq(model2_ppc, "Model 2")
+
+##### Density of observed and predicted doctor visits in dataset ####
 
 
 plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$docvis)+1) {
@@ -169,3 +176,7 @@ plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$doc
 plot_density(model1_ppc, "Model 1", S_plot = 100, xmax = 15)
 plot_density(model2_ppc, "Model 2", S_plot = 100, xmax = 15)
 
+
+#### p-values ####
+model1_ppc$p_one; model1_ppc$p_two
+model2_ppc$p_one; model2_ppc$p_two
