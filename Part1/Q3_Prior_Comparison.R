@@ -7,30 +7,30 @@ library(xtable)
 
 ##### Prior distributions #####
 
-
-
-# Still have to add PC prior
-
-
 sigma = sqrt(1000)
+U = 21.32924
+alpha = 0.5
+beta = 0.0005
+lambda = -log(alpha)/U
 x = seq(1e-3, 150, length.out = 1000)
 
 df = rbind(
   data.frame(x = x, density = 2 * dnorm(x, 0, sigma), prior = "Half-Normal"),
-  data.frame(x = x, density = dgamma(1 / x^2, shape = 0.5, rate = 0.0005) * (2 / x^3), prior = "Inv-Gamma (Precision Gamma)"),
-  data.frame(x = x, density = dunif(x, 0, 66.0436), prior = "Uniform(0, 66.04)"),
-  data.frame(x = x, density = 2 * dt(x / sigma, df = 3) / sigma, prior = "Half-t (df = 3)")
-)
+  data.frame(x = x, density = dgamma(1 / x^2, shape = alpha, rate = beta) * (2 / x^3), prior = "Inv-Gamma (Precision Gamma(0.5, 0.0005))"),
+  data.frame(x = x, density = dunif(x, 0, 66.0346), prior = "Uniform(0, 66.0346)"),
+  data.frame(x = x, density = dexp(x,lambda), prior = "PC (Exp(0.03250))"),
+  data.frame(x = x, density = 2 * dt(x / sigma, df = 3) / sigma, prior = "Half-t (df = 3)"))
 
 # Preserve legend order
 df$prior = factor(df$prior,
-  levels = c("Half-Normal", "Inv-Gamma (Precision Gamma)", "Uniform(0, 66.04)", "Half-t (df = 3)"))
+  levels = c("Half-Normal", "Inv-Gamma (Precision Gamma(0.5, 0.0005))", "Uniform(0, 66.0346)",
+             "PC (Exp(0.03250))","Half-t (df = 3)"))
 
 ggplot(df, aes(x = x, y = density, color = prior)) +
   geom_line(linewidth = 1) +
   scale_color_manual(
-    values = c("Half-Normal" = "black", "Inv-Gamma (Precision Gamma)" = "red", "Uniform(0, 66.04)" = "blue",
-      "Half-t (df = 3)" = "yellow")) +
+    values = c("Half-Normal" = "black", "Inv-Gamma (Precision Gamma(0.5, 0.0005))" = "red", "Uniform(0, 66.0346)" = "blue",
+               "PC (Exp(0.03250))" = "green", "Half-t (df = 3)" = "yellow")) +
   coord_cartesian(ylim = c(0, 0.03)) + labs(
     title = expression(paste("Comparison of Prior Distributions for ", sigma[b])),
     x = expression(sigma[b]), y = "Density", color = "Prior Distribution") +
