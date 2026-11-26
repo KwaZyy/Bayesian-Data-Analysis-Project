@@ -213,7 +213,7 @@ results_table = data.frame(
 
 
 save(results_model1, results_model2, results_table, file = "Part1/Rdata/Q2_results.RData")
-# load(file ="Part1/Rdata/Q2_results.RData") # UNCOMMENT SO YOU DO NOT HAVE TO RUN THE CODE
+load(file ="Part1/Rdata/Q2_results.RData")
 
 print(results_table)
 xtable(results_table)
