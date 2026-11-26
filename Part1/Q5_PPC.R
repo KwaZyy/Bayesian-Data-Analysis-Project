@@ -26,7 +26,7 @@ samples2 = as.matrix(as.mcmc.list(GSPS.sim2))
 
 
 
-ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, seed=512) {
+ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K = 15, seed=512) {
   
   samples = as.matrix(MCMC_samples)
   
@@ -39,7 +39,6 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, see
 
   # Stats to keep
   stats = c("zero", "dist")
-  K = 15 # Bins to have in histogram, bin for 0,1, ..., K-1, K+
   T_rep = matrix(NA_real_, S, length(stats), dimnames = list(NULL, stats))
   freq_rep = matrix(NA_real_, K + 1, S)
   
@@ -72,6 +71,8 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, see
     if (s <= ncol(y_rep_keep_mat)) y_rep_keep_mat[, s] = y_rep
     
     T_rep[s, ] = c(mean(y_rep == 0), var(y_rep) / mean(y_rep)) # Repeated statistic
+    
+    # Bins to have in histogram, bin for 0,1, ..., K-1, K+
     freq_rep[, s] = tabulate(pmin(y_rep, K) + 1, nbins = K + 1) / N # Repeated frequencies
   }
   
@@ -84,7 +85,8 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, see
   names(p_two) = names(p_one)
   
   list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
-       freq_rep = freq_rep, freq_obs = freq_obs, y_rep_keep_mat = y_rep_keep_mat)
+       freq_rep = freq_rep, freq_obs = freq_obs, y_rep_keep_mat = y_rep_keep_mat,
+       K = K)
 }
 model1_ppc = ppc_poisson(samples1, S = 5000, seed = 512)
 model2_ppc = ppc_poisson(samples2, model2=TRUE, S = 5000, seed = 3817)
@@ -123,6 +125,25 @@ hist_ppc_stat(model1_ppc, "Model 1", "zero", "Prop. of zero doctor visits")
 hist_ppc_stat(model1_ppc, "Model 1", "dist", "E[Y]/Var(Y)",30)
 hist_ppc_stat(model2_ppc, "Model 2", "zero", "Prop. of zero doctor visits")
 hist_ppc_stat(model2_ppc, "Model 2", "dist", "E[Y]/Var(Y)",30)
+
+
+hist_freq = function(model_ppc, model_name) {
+  K = model_ppc$K
+  df = data.frame(count = factor(c(0:(K - 1), paste0(K, "+")), levels = c(0:(K - 1), paste0(K, "+"))),
+                  obs = model_ppc$freq_obs,
+                  lo = apply(model_ppc$freq_rep, 1, quantile, 0.025),
+                  med = apply(model_ppc$freq_rep, 1, median),
+                  hi = apply(model_ppc$freq_rep, 1, quantile, 0.975))
+  ggplot(df, aes(count)) +
+    geom_col(aes(y = obs), fill = "skyblue", col = "black") +
+    geom_pointrange(aes(y = med, ymin = lo, ymax = hi), color = "steelblue") +
+    labs(title = paste("Observed (bars) vs predicted (95% interval):", model_name),
+         x = "Number of doctor visits", y = "Proportion of observations") +
+    theme_bw()
+}
+
+hist_freq(model1_ppc, "Model 1")
+hist_freq(model2_ppc, "Model 2")
 
 
 plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$docvis)+1) {
