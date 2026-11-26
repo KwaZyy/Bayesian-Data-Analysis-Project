@@ -121,10 +121,16 @@ hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 
   print(p)
   invisible(p)
 }
-
+png("Part1/Figures/model1_zero_stat.png", width = 400, height = 300)
 hist_ppc_stat(model1_ppc, "Model 1", "zero", "Prop. of zero doctor visits")
+dev.off()
+
 hist_ppc_stat(model1_ppc, "Model 1", "dist", "Variance / mean of replicated counts",30)
+
+png("Part1/Figures/model2_zero_stat.png", width = 400, height = 300)
 hist_ppc_stat(model2_ppc, "Model 2", "zero", "Prop. of zero doctor visits")
+dev.off()
+
 hist_ppc_stat(model2_ppc, "Model 2", "dist", "Variance / mean of replicated counts",30)
 
 
@@ -148,7 +154,6 @@ hist_freq = function(model_ppc, model_name) {
 
 hist_freq(model1_ppc, "Model 1")
 hist_freq(model2_ppc, "Model 2")
-
 ##### Density of observed and predicted doctor visits in dataset ####
 
 
