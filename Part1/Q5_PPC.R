@@ -152,8 +152,12 @@ hist_freq = function(model_ppc, model_name) {
     theme_bw()
 }
 
+png("Part1/Figures/model1_docvis_freq.png", width = 400, height = 300)
 hist_freq(model1_ppc, "Model 1")
+dev.off()
+png("Part1/Figures/model2_docvis_freq.png", width = 400, height = 300)
 hist_freq(model2_ppc, "Model 2")
+dev.off()
 ##### Density of observed and predicted doctor visits in dataset ####
 
 
