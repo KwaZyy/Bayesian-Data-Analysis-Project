@@ -26,17 +26,16 @@ df$prior = factor(df$prior,
   levels = c("Half-Normal", "Inv-Gamma (Precision Gamma(0.5, 0.0005))", "Uniform(0, 66.0346)",
              "PC (Exp(0.03250))","Half-t (df = 3)"))
 
+
+png("Part1/Figures/priors_plot.png", width = 800, height = 600)
 ggplot(df, aes(x = x, y = density, color = prior)) +
   geom_line(linewidth = 1) +
-  scale_color_manual(
-    values = c("Half-Normal" = "black", "Inv-Gamma (Precision Gamma(0.5, 0.0005))" = "red", "Uniform(0, 66.0346)" = "blue",
+  scale_color_manual(values = c("Half-Normal" = "black", "Inv-Gamma (Precision Gamma(0.5, 0.0005))" = "red", "Uniform(0, 66.0346)" = "blue",
                "PC (Exp(0.03250))" = "green", "Half-t (df = 3)" = "yellow")) +
   coord_cartesian(ylim = c(0, 0.03)) + labs(
-    title = expression(paste("Comparison of Prior Distributions for ", sigma[b])),
     x = expression(sigma[b]), y = "Density", color = "Prior Distribution") +
-  theme_bw() +
-  theme(legend.position = "top")
-
+  theme_bw() + theme(legend.position = "top")
+dev.off()
 
 ##### Reading data #####
 
