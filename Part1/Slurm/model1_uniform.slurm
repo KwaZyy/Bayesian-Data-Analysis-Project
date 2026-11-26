@@ -1,12 +1,12 @@
 #!/bin/bash
 #SBATCH --account=lp_h_ds_students # Replace this with your own account
-#SBATCH --job-name=bayesian_model1
+#SBATCH --job-name=bayesian_model1_uniform
 #SBATCH --ntasks=1
 #SBATCH --cluster=wice
 #SBATCH --cpus-per-task=4
 #SBATCH --time=5:00:00
-#SBATCH --output=bayesian_model1_%j.out
-#SBATCH --error=bayesian_model1_%j.err
+#SBATCH --output=bayesian_model1_uniform_%j.out
+#SBATCH --error=bayesian_model1_uniform_%j.err
 
 cd /data/leuven/388/vsc38834/bayesian/Project # Replace this with your own directory
 
