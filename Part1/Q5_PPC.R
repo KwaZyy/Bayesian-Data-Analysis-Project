@@ -105,11 +105,10 @@ hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 
   )$data[[1]]
   
   y_max = max(hist_data$y, na.rm = TRUE)
-  x_span = diff(range(c(df$T_stat, T_obs), na.rm = TRUE))
-  
-  plot_title = paste0(model_name," (Observed statistic: ",round(T_obs, 3), ", p_one = ",
-                      model_ppc$p_one[stat], " p_two = ",
-                      model_ppc$p_two[stat],")")
+
+  plot_title = bquote(.(model_name) ~ "(Observed statistic:" ~ .(round(T_obs, 3)) * "," ~
+      p[one] == .(round(model_ppc$p_one[stat], 3)) * "," ~
+      p[two] == .(round(model_ppc$p_two[stat], 3)) * ")")
   
   p = ggplot(df, aes(x = T_stat)) +
     geom_histogram(aes(y = after_stat(count / sum(count))), fill = "skyblue",
@@ -124,9 +123,9 @@ hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 
 }
 
 hist_ppc_stat(model1_ppc, "Model 1", "zero", "Prop. of zero doctor visits")
-hist_ppc_stat(model1_ppc, "Model 1", "dist", "E[Y]/Var(Y)",30)
+hist_ppc_stat(model1_ppc, "Model 1", "dist", "Variance / mean of replicated counts",30)
 hist_ppc_stat(model2_ppc, "Model 2", "zero", "Prop. of zero doctor visits")
-hist_ppc_stat(model2_ppc, "Model 2", "dist", "E[Y]/Var(Y)",30)
+hist_ppc_stat(model2_ppc, "Model 2", "dist", "Variance / mean of replicated counts",30)
 
 
 ##### Histogram of observed and predicted doctor visits in dataset ####
@@ -141,7 +140,7 @@ hist_freq = function(model_ppc, model_name) {
                   hi = apply(model_ppc$freq_rep, 1, quantile, 0.975))
   ggplot(df, aes(count)) +
     geom_col(aes(y = obs), fill = "skyblue", col = "black") +
-    geom_pointrange(aes(y = med, ymin = lo, ymax = hi), color = "steelblue") +
+    geom_pointrange(aes(y = med, ymin = lo, ymax = hi), color = "black") +
     labs(title = paste("Observed (bars) vs predicted (95% interval):", model_name),
          x = "Number of doctor visits", y = "Proportion of observations") +
     theme_bw()
@@ -177,6 +176,10 @@ plot_density(model1_ppc, "Model 1", S_plot = 100, xmax = 15)
 plot_density(model2_ppc, "Model 2", S_plot = 100, xmax = 15)
 
 
-#### p-values ####
-model1_ppc$p_one; model1_ppc$p_two
-model2_ppc$p_one; model2_ppc$p_two
+#### p-values and observed statistics ####
+
+# Model 1
+model1_ppc$T_obs; model1_ppc$p_one; model1_ppc$p_two
+
+# Model 2
+model2_ppc$T_obs; model2_ppc$p_one; model2_ppc$p_two
