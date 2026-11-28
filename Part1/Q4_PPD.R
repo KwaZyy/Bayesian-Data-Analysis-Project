@@ -67,7 +67,7 @@ new_indiv_predict = function(GSPS.sim, birth_cohort = 1928, age, model2 = FALSE)
   return (y_new)
 }
 
-hist_predict = function(y, xlabel, xmax = NA, bins = NA) {
+hist_predict = function(y, xmax = NA, bins = NA) {
   df = data.frame(y = y)
   if (is.na(xmax)) { xmax = max(y)}
   
