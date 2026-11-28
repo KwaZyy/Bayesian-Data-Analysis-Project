@@ -21,14 +21,17 @@ load(file ="Part1/Rdata/model2_samples.RData")
 
 ##### Model 1 ####
 
+params_model1 = GSPS.sim1[, c("beta[1]","beta[2]","beta[3]", "sigma_b")]
+
+
 # Trace plots
-plot(GSPS.sim1, trace = TRUE, density = FALSE)
-plot(GSPS.sim1[[1]], trace = TRUE, density = FALSE)
-plot(GSPS.sim1[[2]], trace = TRUE, density = FALSE)
-plot(GSPS.sim1[[3]], trace = TRUE, density = FALSE)
+plot(params_model1, trace = TRUE, density = FALSE)
+plot(params_model1[[1]], trace = TRUE, density = FALSE)
+plot(params_model1[[2]], trace = TRUE, density = FALSE)
+plot(params_model1[[3]], trace = TRUE, density = FALSE)
 
 # Density plots
-plot(GSPS.sim1, trace = FALSE, density = TRUE)
+plot(params_model1, trace = FALSE, density = TRUE)
 
 # Comparison against GLMM
 model1_c = glmer(
@@ -40,10 +43,10 @@ summary(model1_c) # Comparison against beta and sigma_b parameter estimates
 
 
 # Effective Sample Size
-effectiveSize(GSPS.sim1)
+effectiveSize(params_model1)
 
 # Summary of model
-summ_model1 = summary(GSPS.sim1)
+summ_model1 = summary(params_model1)
 summ_model1
 xtable(as.data.frame(summ_model1[1]),digits=6)
 xtable(as.data.frame(summ_model1[2]),digits=6)
@@ -54,33 +57,36 @@ mcse_vals / sd_vals # <= 5%
 
 
 # Autocorrelation plot
-acfplot(GSPS.sim1)
+acfplot(params_model1)
 
 # Cross correlation plot
-crosscorr.plot(GSPS.sim1)
+crosscorr.plot(params_model1)
 
 # Gelman plot and diagnostic
-gelman.plot(GSPS.sim1,ask=FALSE)
-gelman.diag(GSPS.sim1)
+gelman.plot(params_model1,ask=FALSE)
+gelman.diag(params_model1)
 
 # Geweke plot and diagnostic
-geweke.diag(GSPS.sim1)
-geweke.plot(GSPS.sim1[[1]],ask=FALSE)
-geweke.plot(GSPS.sim1[[2]],ask=FALSE)
-geweke.plot(GSPS.sim1[[3]],ask=FALSE)
+geweke.diag(params_model1)
+geweke.plot(params_model1[[1]],ask=FALSE)
+geweke.plot(params_model1[[2]],ask=FALSE)
+geweke.plot(params_model1[[3]],ask=FALSE)
 
 
 ##### Model 2 ####
 
+params_model2 = GSPS.sim2[, c("beta[1]","beta[2]","beta[3]",
+                              "gamma[1]", "gamma[2]", "sigma_b")]
+
 
 # Trace plots
-plot(GSPS.sim2, trace = TRUE, density = FALSE)
-plot(GSPS.sim2[[1]], trace = TRUE, density = FALSE)
-plot(GSPS.sim2[[2]], trace = TRUE, density = FALSE)
-plot(GSPS.sim2[[3]], trace = TRUE, density = FALSE)
+plot(params_model2, trace = TRUE, density = FALSE)
+plot(params_model2[[1]], trace = TRUE, density = FALSE)
+plot(params_model2[[2]], trace = TRUE, density = FALSE)
+plot(params_model2[[3]], trace = TRUE, density = FALSE)
 
 # Density plots
-plot(GSPS.sim2, trace = FALSE, density = TRUE)
+plot(params_model2, trace = FALSE, density = TRUE)
 
 # Comparison against GLMM
 model2_c = glmer(
@@ -93,10 +99,10 @@ summary(model2_c) # Comparison against beta, gamma and sigma_b parameter estimat
 
 
 # Effective Sample Size
-effectiveSize(GSPS.sim2)
+effectiveSize(params_model2)
 
 # Summary of model
-summ_model2 = summary(GSPS.sim2)
+summ_model2 = summary(params_model2)
 summ_model2
 
 xtable(as.data.frame(summ_model2[1]),digits=6)
@@ -108,21 +114,17 @@ mcse_vals / sd_vals # <= 5%
 
 
 # Autocorrelation plot
-acfplot(GSPS.sim2)
+acfplot(params_model2)
 
 # Cross correlation plot
-crosscorr.plot(GSPS.sim2)
+crosscorr.plot(params_model2)
 
 # Gelman plot and diagnostic
-gelman.plot(GSPS.sim2,ask=FALSE)
-gelman.diag(GSPS.sim2)
+gelman.plot(params_model2,ask=FALSE)
+gelman.diag(params_model2)
 
 # Geweke plot and diagnostic
-geweke.diag(GSPS.sim2)
-geweke.plot(GSPS.sim2[[1]],ask=FALSE)
-geweke.plot(GSPS.sim2[[2]],ask=FALSE)
-geweke.plot(GSPS.sim2[[3]],ask=FALSE)
-
-
-
-
+geweke.diag(params_model2)
+geweke.plot(params_model2[[1]],ask=FALSE)
+geweke.plot(params_model2[[2]],ask=FALSE)
+geweke.plot(params_model2[[3]],ask=FALSE)
