@@ -4,7 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cluster=wice
 #SBATCH --cpus-per-task=4
-#SBATCH --time=5:00:00
+#SBATCH --time=10:00:00
 #SBATCH --output=bayesian_model1_%j.out
 #SBATCH --error=bayesian_model1_%j.err
 
