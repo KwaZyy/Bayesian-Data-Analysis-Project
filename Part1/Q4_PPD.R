@@ -94,24 +94,43 @@ hist_predict = function(y, xlabel, xmax = NA, bins = NA) {
   invisible(p)
 }
 
-#### Model 1 ####
-set.seed(98)
-y_new_indiv_model1 = new_indiv_predict(GSPS.sim1, 1928, 66)
-table(y_new_indiv_model1) # Table highlighting large possible values
+#### Prediction for individual 1886 for age 66 ####
 
-# Taking xmax = 100 such that the histogram is not squished
-hist_predict(y_new_indiv_model1, xmax = 100)
+set.seed(13)
+
+# Model 1
+y_same_indiv_model1 = same_indiv_predict(GSPS.sim1, 1928, 66)
+summary(y_same_indiv_model1)
+
+png("Part1/Figures/indiv_1886_model1_hist.png", width = 400, height = 300)
+hist_predict(y_same_indiv_model1, xmax = max(y_same_indiv_model2),
+             bins = max(y_same_indiv_model1) - min(y_same_indiv_model1) + 1) 
+dev.off()
 
 
-#### Model 2 ####
-set.seed(57)
+# Model 2
 y_same_indiv_model2 = same_indiv_predict(GSPS.sim2, 1928, 66, model2 = TRUE)
-summary(y_same_indiv_model2)
+summary(y_same_indiv_model1)
+
+png("Part1/Figures/indiv_1886_model2_hist.png", width = 400, height = 300)
+hist_predict(y_same_indiv_model2, xmax = max(y_same_indiv_model2),
+             bins = max(y_same_indiv_model2) - min(y_same_indiv_model2) + 1) 
+dev.off()
+
+#### Prediction of a new individual also born in 1928 with age 66 #####
+# Model 1
+y_new_indiv_model1 = new_indiv_predict(GSPS.sim1, 1928, 66)
+summary(y_new_indiv_model1)
+
+png("Part1/Figures/new_indiv_model1_hist.png", width = 400, height = 300)
+hist_predict(y_new_indiv_model1, xmax = 100) # xmax = 100 such that the histogram is not squished
+dev.off()
+
+# Model 2
 y_new_indiv_model2 = new_indiv_predict(GSPS.sim2, 1928, 66, model2 = TRUE)
 summary(y_new_indiv_model2)
 
+png("Part1/Figures/new_indiv_model2_hist.png", width = 400, height = 300)
+hist_predict(y_new_indiv_model1, xmax = 100) # xmax = 100 such that the histogram is not squished
 
-hist_predict(y_same_indiv_model2, xmax = max(y_same_indiv_model2), bins = 60) 
-# Taking xmax = 100 such that the histogram is not squished
-hist_predict(y_new_indiv_model2, xmax = 100) 
-
+dev.off()
