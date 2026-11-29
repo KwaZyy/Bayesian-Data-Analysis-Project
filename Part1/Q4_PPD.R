@@ -103,7 +103,7 @@ y_same_indiv_model1 = same_indiv_predict(GSPS.sim1, 1928, 66)
 summary(y_same_indiv_model1)
 
 png("Part1/Figures/indiv_1886_model1_hist.png", width = 400, height = 300)
-hist_predict(y_same_indiv_model1, xmax = max(y_same_indiv_model2),
+hist_predict(y_same_indiv_model1, xmax = max(y_same_indiv_model1),
              bins = max(y_same_indiv_model1) - min(y_same_indiv_model1) + 1) 
 dev.off()
 
@@ -134,3 +134,4 @@ png("Part1/Figures/new_indiv_model2_hist.png", width = 400, height = 300)
 hist_predict(y_new_indiv_model1, xmax = 100) # xmax = 100 such that the histogram is not squished
 
 dev.off()
+
