@@ -105,12 +105,16 @@ xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
 
 ### HalfNormal (default) ###
 
-convergence_plots(GSPS.sim1)
-half_normal_diagnostic = convergence_diagnostics(GSPS.sim1)
+# First getting rid of test statistics and particular random intercept
+params_model1 = GSPS.sim1[, c("beta[1]","beta[2]","beta[3]", "sigma_b")]
+
+convergence_plots(params_model1)
+half_normal_diagnostic = convergence_diagnostics(params_model1)
 half_normal_diagnostic
 
 xtable(as.data.frame(half_normal_diagnostic$summary[1]),digits=6)
 xtable(as.data.frame(half_normal_diagnostic$summary[2]),digits=6)
+
 ### Penalized-Complexity ###
 
 convergence_plots(GSPS.sim1_pc)
@@ -160,8 +164,12 @@ xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
 
 ### HalfNormal (default) ###
 
-convergence_plots(GSPS.sim2)
-half_normal_diagnostic = convergence_diagnostics(GSPS.sim2)
+# First getting rid of test statistics and particular random intercept
+params_model2 = GSPS.sim2[, c("beta[1]","beta[2]","beta[3]",
+                              "gamma[1]", "gamma[2]", "sigma_b")]
+
+convergence_plots(params_model2)
+half_normal_diagnostic = convergence_diagnostics(params_model2)
 half_normal_diagnostic
 
 xtable(as.data.frame(half_normal_diagnostic$summary[1]),digits=6)
