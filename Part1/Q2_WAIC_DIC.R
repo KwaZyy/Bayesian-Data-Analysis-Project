@@ -186,7 +186,7 @@ results_model1 = calculate_model_criteria(
   MCMC_samples = samples1,
   model2 = FALSE,
   S = 5000,
-  Q = 250,
+  Q = 300,
   seed = 850
 )
 
@@ -198,7 +198,7 @@ results_model2 = calculate_model_criteria(
   MCMC_samples = samples2,
   model2 = TRUE,
   S = 5000,
-  Q = 250,
+  Q = 300,
   seed = 103
 )
 
