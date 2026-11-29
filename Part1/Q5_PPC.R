@@ -25,9 +25,9 @@ load("Part1/Rdata/model2_samples.RData")
 samples2 = as.matrix(as.mcmc.list(GSPS.sim2))
 
 
-##### Function for retaining posterior predictive checks ####
+##### Function for retaining marginal posterior predictive checks ####
 
-ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K = 15, seed=512) {
+marg_ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, K = 15, seed=512) {
   
   samples = as.matrix(MCMC_samples)
   # Check that enough posterior draws are available
@@ -40,9 +40,6 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K =
   stats = c("zero", "dist")
   T_rep = matrix(NA_real_, S, length(stats), dimnames = list(NULL, stats))
   freq_rep = matrix(NA_real_, K + 1, S)
-  
-  # How many samples of Y_it to keep
-  y_rep_keep_mat = matrix(NA_integer_, N, min(S_keep, S)) 
   
   
   # Extract posterior parameters
@@ -67,8 +64,7 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K =
     
     lambda = exp(log_lambda)
     y_rep = rpois(N, lambda = lambda)
-    if (s <= ncol(y_rep_keep_mat)) y_rep_keep_mat[, s] = y_rep
-    
+
     T_rep[s, ] = c(mean(y_rep == 0), var(y_rep) / mean(y_rep)) # Repeated statistic
     
     # Bins to have in histogram, bin for 0,1, ..., K-1, K+
@@ -84,13 +80,35 @@ ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, S_keep = 200, K =
   names(p_two) = names(p_one)
   
   list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
-       freq_rep = freq_rep, freq_obs = freq_obs, y_rep_keep_mat = y_rep_keep_mat,
-       K = K)
+       freq_rep = freq_rep, freq_obs = freq_obs, K = K)
 }
+# Conditional
+cond_ppc_poisson = function(MCMC_samples) {
+  
+  samples = as.matrix(MCMC_samples)
+  
+  stats = c("zero", "T_chi_obs", "T_chi_rep")
+  T_rep = samples[, c("T_zero_c", "T_chi_obs", "T_chi_rep")]
+  colnames(T_rep) = stats
+  T_rep[, "zero"] = T_rep[, "zero"] / N
 
-model1_ppc = ppc_poisson(samples1, S = 5000, seed = 512)
-model2_ppc = ppc_poisson(samples2, model2=TRUE, S = 5000, seed = 3817)
-
+  cnt_0_14 = as.matrix(samples[, paste0("T_cnt[", 1:15, "]")])
+  cnt_15_plus = N - rowSums(cnt_0_14)
+  
+  abs_freq_mat = t(cbind(cnt_0_14, "15+" = cnt_15_plus))
+  freq_rep = abs_freq_mat / N
+  
+  y = GSPS$docvis
+  
+  K = 15
+  T_obs = c(zero = mean(y == 0), dist = var(y) / mean(y)) # Observed statistic
+  freq_obs = tabulate(pmin(y, K) + 1, nbins = K + 1) / N # Observed frequencies
+  p_one = sapply(stats, function(k) mean(T_rep[, k] >= T_obs[k])) # One sided
+  p_two = pmin(1, 2 * pmin(p_one, 1 - p_one)) # Two sided
+  names(p_two) = names(p_one)
+  list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
+       freq_rep = freq_rep, freq_obs = freq_obs, K = K)
+}
 
 ##### Function for histograms of test statistics ####
 
@@ -106,7 +124,7 @@ hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 
   
   y_max = max(hist_data$y, na.rm = TRUE)
 
-  plot_title = bquote(.(model_name) ~ "(Observed statistic:" ~ .(round(T_obs, 3)) * "," ~
+  plot_title = bquote(.(model_name) ~ "(Obs. Stat:" ~ .(round(T_obs, 3)) * "," ~
       p[one] == .(round(model_ppc$p_one[stat], 3)) * "," ~
       p[two] == .(round(model_ppc$p_two[stat], 3)) * ")")
   
@@ -121,20 +139,9 @@ hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 
   print(p)
   invisible(p)
 }
-png("Part1/Figures/model1_zero_stat.png", width = 400, height = 300)
-hist_ppc_stat(model1_ppc, "Model 1", "zero", "Prop. of zero doctor visits")
-dev.off()
-
-hist_ppc_stat(model1_ppc, "Model 1", "dist", "Variance / mean of replicated counts",30)
-
-png("Part1/Figures/model2_zero_stat.png", width = 400, height = 300)
-hist_ppc_stat(model2_ppc, "Model 2", "zero", "Prop. of zero doctor visits")
-dev.off()
-
-hist_ppc_stat(model2_ppc, "Model 2", "dist", "Variance / mean of replicated counts",30)
 
 
-##### Histogram of observed and predicted doctor visits in dataset ####
+##### Function for histogram of observed and marginal predicted doctor visits in dataset ####
 
 
 hist_freq = function(model_ppc, model_name) {
@@ -147,48 +154,70 @@ hist_freq = function(model_ppc, model_name) {
   ggplot(df, aes(count)) +
     geom_col(aes(y = obs), fill = "skyblue", col = "black") +
     geom_pointrange(aes(y = med, ymin = lo, ymax = hi), color = "black") +
-    labs(title = paste("Observed (bars) vs predicted (95% interval):", model_name),
+    labs(title = paste("Obs. (bars) vs Pred. (95% interval):", model_name),
          x = "Number of doctor visits", y = "Proportion of observations") +
     theme_bw()
 }
 
-png("Part1/Figures/model1_docvis_freq.png", width = 400, height = 300)
-hist_freq(model1_ppc, "Model 1")
+##### Results #####
+
+# Conditional test statistics
+cond_model1_ppc = cond_ppc_poisson(samples1)
+cond_model2_ppc = cond_ppc_poisson(samples2)
+
+## Calculating marginal test statistics ##
+
+# This can take some time, take S lower if you want faster results or just load the data
+marg_model1_ppc = marg_ppc_poisson(samples1, S = 75000, seed = 512)
+marg_model2_ppc = marg_ppc_poisson(samples2, model2=TRUE, S = 75000, seed = 3817)
+
+save(cond_model1_ppc, cond_model2_ppc, marg_model1_ppc, marg_model2_ppc,
+     file = "Part1/Rdata/Q5_PPC.RData")
+
+
+# Run the following line so you don't have to wait for the calculation of the statistics
+load("Part1/Rdata/Q5_PPC.RData") 
+
+### Conditional Model 1 ###
+
+
+png("Part1/Figures/model1_cond_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(cond_model1_ppc, "Model 1 (Conditional)", "zero", "Prop. of zero doctor visits")
 dev.off()
-png("Part1/Figures/model2_docvis_freq.png", width = 400, height = 300)
-hist_freq(model2_ppc, "Model 2")
+
+png("Part1/Figures/model1_cond_docvis_freq.png.png", width = 400, height = 300)
+hist_freq(cond_model1_ppc, "Model 1 (Conditional)")
 dev.off()
-##### Density of observed and predicted doctor visits in dataset ####
 
 
-plot_density = function(model_ppc, model_name, S_plot = 100, xmax = max(GSPS$docvis)+1) {
-  S_keep = ncol(model_ppc$y_rep_keep_mat)
-  n_plot = min(S_keep, S_plot)
-  
-  dens_obs = density(GSPS$docvis)
-  rep_dens = lapply(seq_len(n_plot), function(s) density(model_ppc$y_rep_keep_mat[, s]))
-  max_y = max(c(dens_obs$y, sapply(rep_dens, function(d) max(d$y))))
-  
-  plot(dens_obs, lwd = 3, col = "black", main = paste("Posterior predictive check:", model_name),
-    xlab = "Number of doctor visits", ylab = "Density",
-    xlim = c(0, xmax), ylim = c(0, max_y * 1.1))
+### Conditional Model 2 ###
 
-  for (d in rep_dens) {
-    lines(d, col = adjustcolor("blue", alpha.f = 0.2))
-  }
-  lines(dens_obs, lwd = 3, col = "black")
-  legend("topright",legend = c("Observed", "Posterior predictive draws"),
-    col = c("black", adjustcolor("blue", alpha.f = 0.6)), lwd = c(3, 1.5), bty = "n")
-}
+png("Part1/Figures/model2_cond_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(cond_model2_ppc, "Model 2 (Conditional)", "zero", "Prop. of zero doctor visits")
+dev.off()
 
-plot_density(model1_ppc, "Model 1", S_plot = 100, xmax = 15)
-plot_density(model2_ppc, "Model 2", S_plot = 100, xmax = 15)
+png("Part1/Figures/model2_cond_docvis_freq.png", width = 400, height = 300)
+hist_freq(cond_model2_ppc, "Model 2 (Conditional)")
+dev.off()
+
+### Marginal Model 1 ###
 
 
-#### p-values and observed statistics ####
+png("Part1/Figures/model1_marg_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(marg_model1_ppc, "Model 1 (Marginal)", "zero", "Prop. of zero doctor visits")
+dev.off()
 
-# Model 1
-model1_ppc$T_obs; model1_ppc$p_one; model1_ppc$p_two
+png("Part1/Figures/model1_marg_docvis_freq.png.png", width = 400, height = 300)
+hist_freq(marg_model1_ppc, "Model 1 (Marginal)")
+dev.off()
 
-# Model 2
-model2_ppc$T_obs; model2_ppc$p_one; model2_ppc$p_two
+
+### Marginal Model 2 ###
+
+png("Part1/Figures/model2_marg_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(marg_model2_ppc, "Model 2 (Marginal)", "zero", "Prop. of zero doctor visits")
+dev.off()
+
+png("Part1/Figures/model2_marg_docvis_freq.png", width = 400, height = 300)
+hist_freq(marg_model2_ppc, "Model 2 (Marginal)")
+dev.off()
