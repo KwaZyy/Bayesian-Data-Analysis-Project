@@ -54,7 +54,7 @@ new_indiv_predict = function(GSPS.sim, birth_cohort = 1928, age, model2 = FALSE)
   if (model2) { gamma1 = samples[, "gamma[1]"]; gamma2 = samples[, "gamma[2]"]}
 
   b = rnorm(S, mean = 0, sd = sigma_b)
-
+  
   # Linear predictor, including random intercept
   log_lambda = beta0 + beta1 * (age - mean(GSPS$age)) + beta2 * (age - mean(GSPS$age))^2 + b
   
@@ -101,6 +101,7 @@ set.seed(13)
 # Model 1
 y_same_indiv_model1 = same_indiv_predict(GSPS.sim1, 1928, 66)
 summary(y_same_indiv_model1)
+var(y_same_indiv_model1)
 
 png("Part1/Figures/indiv_1886_model1_hist.png", width = 400, height = 300)
 hist_predict(y_same_indiv_model1, xmax = max(y_same_indiv_model1),
@@ -110,7 +111,8 @@ dev.off()
 
 # Model 2
 y_same_indiv_model2 = same_indiv_predict(GSPS.sim2, 1928, 66, model2 = TRUE)
-summary(y_same_indiv_model1)
+summary(y_same_indiv_model2)
+var(y_same_indiv_model2)
 
 png("Part1/Figures/indiv_1886_model2_hist.png", width = 400, height = 300)
 hist_predict(y_same_indiv_model2, xmax = max(y_same_indiv_model2),
@@ -121,6 +123,7 @@ dev.off()
 # Model 1
 y_new_indiv_model1 = new_indiv_predict(GSPS.sim1, 1928, 66)
 summary(y_new_indiv_model1)
+var(y_new_indiv_model1)
 
 png("Part1/Figures/new_indiv_model1_hist.png", width = 400, height = 300)
 hist_predict(y_new_indiv_model1, xmax = 100) # xmax = 100 such that the histogram is not squished
@@ -129,6 +132,7 @@ dev.off()
 # Model 2
 y_new_indiv_model2 = new_indiv_predict(GSPS.sim2, 1928, 66, model2 = TRUE)
 summary(y_new_indiv_model2)
+var(y_new_indiv_model2)
 
 png("Part1/Figures/new_indiv_model2_hist.png", width = 400, height = 300)
 hist_predict(y_new_indiv_model1, xmax = 100) # xmax = 100 such that the histogram is not squished
