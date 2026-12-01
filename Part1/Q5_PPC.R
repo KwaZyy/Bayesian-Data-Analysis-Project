@@ -32,13 +32,11 @@ marg_ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, K = 15, seed
   samples = as.matrix(MCMC_samples)
   # Check that enough posterior draws are available
   S = min(S, nrow(samples))
-  
-  T_zero_rep = numeric(S)
-  T_dist_rep = numeric(S)
 
   # Stats to keep
-  stats = c("zero", "dist")
+  stats = c("zero", "disp")
   T_rep = matrix(NA_real_, S, length(stats), dimnames = list(NULL, stats))
+  T_obs = matrix(NA_real_, S, length(stats), dimnames = list(NULL, stats))
   freq_rep = matrix(NA_real_, K + 1, S)
   
   
@@ -49,7 +47,10 @@ marg_ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, K = 15, seed
   
   set.seed(seed)
   draw_idx = sample.int(nrow(samples), S)
-
+  
+  # Observed data
+  y = GSPS$docvis
+  
   for (s in seq_len(S)) {
     
     j = draw_idx[s]
@@ -65,76 +66,87 @@ marg_ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, K = 15, seed
     lambda = exp(log_lambda)
     y_rep = rpois(N, lambda = lambda)
 
-    T_rep[s, ] = c(mean(y_rep == 0), var(y_rep) / mean(y_rep)) # Repeated statistic
+    T_rep[s, ] = c(mean(y_rep == 0), mean((y_rep - lambda)^2 / lambda)) # Repeated statistic
+    T_obs[s, ] = c(mean(y == 0), mean((y - lambda)^2 / lambda))
     
     # Bins to have in histogram, bin for 0,1, ..., K-1, K+
     freq_rep[, s] = tabulate(pmin(y_rep, K) + 1, nbins = K + 1) / N # Repeated frequencies
   }
+  T_obs_summary = c(zero = mean(y == 0), disp = mean(T_obs[, "disp"]))
   
-  y = GSPS$docvis
-  
-  T_obs = c(zero = mean(y == 0), dist = var(y) / mean(y)) # Observed statistic
   freq_obs = tabulate(pmin(y, K) + 1, nbins = K + 1) / N # Observed frequencies
-  p_one = sapply(stats, function(k) mean(T_rep[, k] >= T_obs[k])) # One sided
+  p_one = sapply(stats, function(k) mean(T_rep[, k] >= T_obs[, k])) # One sided
   p_two = pmin(1, 2 * pmin(p_one, 1 - p_one)) # Two sided
   names(p_two) = names(p_one)
   
-  list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
+  list(T_rep = T_rep, T_obs = T_obs, T_obs_summary = T_obs_summary,
+       p_one = p_one, p_two = p_two,
        freq_rep = freq_rep, freq_obs = freq_obs, K = K)
 }
-# Conditional
+
+##### Function for retaining conditional posterior predictive checks ####
+
 cond_ppc_poisson = function(MCMC_samples) {
   
   samples = as.matrix(MCMC_samples)
   
-  stats = c("zero", "T_chi_obs", "T_chi_rep")
-  T_rep = samples[, c("T_zero_c", "T_chi_obs", "T_chi_rep")]
-  colnames(T_rep) = stats
-  T_rep[, "zero"] = T_rep[, "zero"] / N
-
-  cnt_0_14 = as.matrix(samples[, paste0("T_cnt[", 1:15, "]")])
-  cnt_15_plus = N - rowSums(cnt_0_14)
-  
-  abs_freq_mat = t(cbind(cnt_0_14, "15+" = cnt_15_plus))
-  freq_rep = abs_freq_mat / N
-  
+  # Observed data
   y = GSPS$docvis
   
+  T_rep = cbind(zero = samples[, "T_zero_c"] / N, disp = samples[, "T_chi_rep"] / N)
+  T_obs = cbind(zero = rep(mean(y == 0), nrow(samples)), disp = samples[, "T_chi_obs"] / N)
+  T_obs_summary = c(zero = mean(y == 0), disp = mean(T_obs[, "disp"]))
+  
   K = 15
-  T_obs = c(zero = mean(y == 0), dist = var(y) / mean(y)) # Observed statistic
+  cnt_0_14 = as.matrix(samples[, paste0("T_cnt[", 1:15, "]")])
+  cnt_15_plus = N - rowSums(cnt_0_14)
+  freq_rep = t(cbind(cnt_0_14, "15+" = cnt_15_plus)) / N # Predicted frequencies
   freq_obs = tabulate(pmin(y, K) + 1, nbins = K + 1) / N # Observed frequencies
-  p_one = sapply(stats, function(k) mean(T_rep[, k] >= T_obs[k])) # One sided
+  
+  stats = c("zero", "disp")
+  p_one = sapply(stats, function(k) {mean(T_rep[, k] >= T_obs[, k])}) # One sided
   p_two = pmin(1, 2 * pmin(p_one, 1 - p_one)) # Two sided
   names(p_two) = names(p_one)
-  list(T_rep = T_rep, T_obs = T_obs, p_one = p_one, p_two = p_two,
+  list(T_rep = T_rep, T_obs = T_obs, T_obs_summary = T_obs_summary,
+       p_one = p_one, p_two = p_two,
        freq_rep = freq_rep, freq_obs = freq_obs, K = K)
 }
 
-##### Function for histograms of test statistics ####
+##### Histogram of posterior predictive statistics #####
 
-hist_ppc_stat = function(model_ppc, model_name, stat, xlabel, xmax = NA, bins = 75) {
-  df = data.frame(T_stat = model_ppc$T_rep[, stat])
-  T_obs = model_ppc$T_obs[stat]
+hist_ppc_stat = function(model_ppc, model_name, stat,bins = 75) {
   
-  # Compute histogram heights first so we can place the label cleanly near the top
-  hist_data = ggplot_build(
-    ggplot(df, aes(x = T_stat)) +
-      geom_histogram(aes(y = after_stat(count / sum(count))), bins = bins)
-  )$data[[1]]
+  if (stat == "zero") {
+    
+    # Replicated zero proportions
+    df = data.frame(
+      T_stat = model_ppc$T_rep[, "zero"]
+    )
+    
+    observed = model_ppc$T_obs_summary["zero"]
+    
+    p = ggplot(df, aes(x = T_stat)) +
+      geom_histogram(aes(y = after_stat(count / sum(count))),
+                     fill = "skyblue", col = "black",bins = bins) +
+      geom_vline(xintercept = observed, color = "red", linewidth = 1, linetype = "dashed") +
+      labs(title = paste(model_name, "- Observed vs Replicated zeros"),
+        x = "Prop. of zero doctor visits", y = "Proportion of draws")
+    
+    
+  } else {
+    
+    # Difference between replicated and observed discrepancy
+    df = data.frame(difference = model_ppc$T_rep[, "disp"] - model_ppc$T_obs[, "disp"])
+    
+    p = ggplot(df, aes(x = difference)) +
+      geom_histogram(aes(y = after_stat(count / sum(count))), fill = "skyblue",
+        col = "black", bins = bins) +
+      geom_vline(xintercept = 0, color = "red", linewidth = 1, linetype = "dashed") +
+      labs(title = paste(model_name, "- dispersion discrepancy"),
+           x = "Replicated minus observed dispersion", y = "Proportion of draws")
+  }
   
-  y_max = max(hist_data$y, na.rm = TRUE)
-
-  plot_title = bquote(.(model_name) ~ "(Obs. Stat:" ~ .(round(T_obs, 3)) * "," ~
-      p[one] == .(round(model_ppc$p_one[stat], 3)) * "," ~
-      p[two] == .(round(model_ppc$p_two[stat], 3)) * ")")
-  
-  p = ggplot(df, aes(x = T_stat)) +
-    geom_histogram(aes(y = after_stat(count / sum(count))), fill = "skyblue",
-      col = "black", bins = bins) +
-    geom_vline(xintercept = T_obs, color = "red", linewidth = 1, linetype = "dashed") +
-    labs(title = plot_title, x = xlabel, y = "Proportion of draws") +
-    theme_bw() + theme(legend.position = "none")
-  if (!is.na(xmax)) { p = p + scale_x_continuous(limits = c(NA, xmax))}
+  p = p + theme_bw()
   
   print(p)
   invisible(p)
@@ -161,16 +173,19 @@ hist_freq = function(model_ppc, model_name) {
 
 ##### Results #####
 
-# Conditional test statistics
-cond_model1_ppc = cond_ppc_poisson(samples1)
-cond_model2_ppc = cond_ppc_poisson(samples2)
-
 ## Calculating marginal test statistics ##
 
 # This can take some time, take S lower if you want faster results or just load the data
-marg_model1_ppc = marg_ppc_poisson(samples1, S = 75000, seed = 512)
+marg_model1_ppc = marg_ppc_poisson(samples1, S = 5000, seed = 512)
 marg_model2_ppc = marg_ppc_poisson(samples2, model2=TRUE, S = 75000, seed = 3817)
 
+
+## Conditional test statistics ##
+cond_model1_ppc = cond_ppc_poisson(samples1)
+cond_model2_ppc = cond_ppc_poisson(samples2)
+
+
+# Saving all test statistics
 save(cond_model1_ppc, cond_model2_ppc, marg_model1_ppc, marg_model2_ppc,
      file = "Part1/Rdata/Q5_PPC.RData")
 
@@ -178,46 +193,88 @@ save(cond_model1_ppc, cond_model2_ppc, marg_model1_ppc, marg_model2_ppc,
 # Run the following line so you don't have to wait for the calculation of the statistics
 load("Part1/Rdata/Q5_PPC.RData") 
 
-### Conditional Model 1 ###
 
+### Marginal Model 1 ###
 
-png("Part1/Figures/model1_cond_zero_stat.png", width = 400, height = 300)
-hist_ppc_stat(cond_model1_ppc, "Model 1 (Conditional)", "zero", "Prop. of zero doctor visits")
+# Prop. zero count
+png("Part1/Figures/model1_marg_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(marg_model1_ppc, "Model 1 (Marginal)", "zero")
 dev.off()
 
+
+# Docvis freq
+png("Part1/Figures/model1_marg_docvis_freq.png.png", width = 400, height = 300)
+hist_freq(marg_model1_ppc, "Model 1 (Marginal)")
+dev.off()
+
+# Dispersion difference
+png("Part1/Figures/model1_marg_disp_stat.png", width = 400, height = 300)
+hist_ppc_stat(marg_model1_ppc, "Model 1 (Marginal)", "disp")
+dev.off()
+
+# One and two sided p-values
+marg_model1_ppc$p_one; marg_model1_ppc$p_two
+
+### Marginal Model 2 ###
+
+# Prop. zero count
+png("Part1/Figures/model2_marg_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(marg_model2_ppc, "Model 2 (Marginal)", "zero")
+dev.off()
+
+
+# Docvis freq
+png("Part1/Figures/model2_marg_docvis_freq.png", width = 400, height = 300)
+hist_freq(marg_model2_ppc, "Model 2 (Marginal)")
+dev.off()
+
+
+# Dispersion difference
+png("Part1/Figures/model2_marg_disp_stat.png", width = 400, height = 300)
+hist_ppc_stat(marg_model2_ppc, "Model 2 (Marginal)", "disp")
+dev.off()
+
+# One and two sided p-values
+marg_model2_ppc$p_one; marg_model2_ppc$p_two
+
+### Conditional Model 1 ###
+
+# Prop. zero count
+png("Part1/Figures/model1_cond_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(cond_model1_ppc, "Model 1 (Conditional)", "zero")
+dev.off()
+
+# Docvis freq
 png("Part1/Figures/model1_cond_docvis_freq.png.png", width = 400, height = 300)
 hist_freq(cond_model1_ppc, "Model 1 (Conditional)")
 dev.off()
 
 
-### Conditional Model 2 ###
-
-png("Part1/Figures/model2_cond_zero_stat.png", width = 400, height = 300)
-hist_ppc_stat(cond_model2_ppc, "Model 2 (Conditional)", "zero", "Prop. of zero doctor visits")
+# Dispersion difference
+png("Part1/Figures/model1_cond_disp_stat.png", width = 400, height = 300)
+hist_ppc_stat(cond_model1_ppc, "Model 1 (Conditional)", "disp")
 dev.off()
 
+# One and two sided p-values
+cond_model1_ppc$p_one; cond_model1_ppc$p_two
+
+### Conditional Model 2 ###
+
+# Prop. zero count
+png("Part1/Figures/model2_cond_zero_stat.png", width = 400, height = 300)
+hist_ppc_stat(cond_model2_ppc, "Model 2 (Conditional)", "zero")
+dev.off()
+
+# Docvis freq
 png("Part1/Figures/model2_cond_docvis_freq.png", width = 400, height = 300)
 hist_freq(cond_model2_ppc, "Model 2 (Conditional)")
 dev.off()
 
-### Marginal Model 1 ###
 
-
-png("Part1/Figures/model1_marg_zero_stat.png", width = 400, height = 300)
-hist_ppc_stat(marg_model1_ppc, "Model 1 (Marginal)", "zero", "Prop. of zero doctor visits")
+# Dispersion difference
+png("Part1/Figures/model2_cond_disp_stat.png", width = 400, height = 300)
+hist_ppc_stat(cond_model2_ppc, "Model 2 (Conditional)", "disp")
 dev.off()
 
-png("Part1/Figures/model1_marg_docvis_freq.png.png", width = 400, height = 300)
-hist_freq(marg_model1_ppc, "Model 1 (Marginal)")
-dev.off()
-
-
-### Marginal Model 2 ###
-
-png("Part1/Figures/model2_marg_zero_stat.png", width = 400, height = 300)
-hist_ppc_stat(marg_model2_ppc, "Model 2 (Marginal)", "zero", "Prop. of zero doctor visits")
-dev.off()
-
-png("Part1/Figures/model2_marg_docvis_freq.png", width = 400, height = 300)
-hist_freq(marg_model2_ppc, "Model 2 (Marginal)")
-dev.off()
+# One and two sided p-values
+cond_model2_ppc$p_one; cond_model2_ppc$p_two
