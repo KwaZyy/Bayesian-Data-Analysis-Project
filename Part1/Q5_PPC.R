@@ -203,7 +203,7 @@ dev.off()
 
 
 # Docvis freq
-png("Part1/Figures/model1_marg_docvis_freq.png.png", width = 400, height = 300)
+png("Part1/Figures/model1_marg_docvis_freq.png", width = 400, height = 300)
 hist_freq(marg_model1_ppc, "Model 1 (Marginal)")
 dev.off()
 
