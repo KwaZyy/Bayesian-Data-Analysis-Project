@@ -245,7 +245,7 @@ hist_ppc_stat(cond_model1_ppc, "Model 1 (Conditional)", "zero")
 dev.off()
 
 # Docvis freq
-png("Part1/Figures/model1_cond_docvis_freq.png.png", width = 400, height = 300)
+png("Part1/Figures/model1_cond_docvis_freq.png", width = 400, height = 300)
 hist_freq(cond_model1_ppc, "Model 1 (Conditional)")
 dev.off()
 
