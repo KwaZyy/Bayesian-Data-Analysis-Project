@@ -56,7 +56,7 @@ marg_ppc_poisson = function(MCMC_samples, model2 = FALSE, S = 5000, K = 15, seed
     j = draw_idx[s]
     b = rnorm(N_patient, mean = 0, sd = sigma_b[j])
     
-    # Linear predictor, excluding random intercept
+    # Linear predictor, including random intercept
     log_lambda = beta0[j] + beta1[j] * GSPS$age_c + beta2[j] * GSPS$age_c^2 + b[GSPS$id]
     
     if (model2) {
