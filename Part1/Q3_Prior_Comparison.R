@@ -39,14 +39,6 @@ dev.off()
 
 ##### Reading data #####
 
-# Loading model 1 samples
-load(file ="Part1/Rdata/model1_gamma_samples.RData") # Gamma
-load(file ="Part1/Rdata/model1_uniform_samples.RData") # Uniform
-load(file ="Part1/Rdata/model1_samples.RData") # HalfNormal
-load(file ="Part1/Rdata/model1_pc_samples.RData") # Penalized-Complexity
-load(file ="Part1/Rdata/model1_half_t_samples.RData") # Half-t
-
-
 # Loading model 2 samples
 load(file ="Part1/Rdata/model2_gamma_samples.RData") # Gamma
 load(file ="Part1/Rdata/model2_uniform_samples.RData") # Uniform
@@ -61,10 +53,12 @@ convergence_plots = function(GSPS.sim) {
   readline("Press Enter to see the trace plots...")
   traceplot(GSPS.sim, density = FALSE)
   
-  readline("Press Enter to see the Gelman plot...")
-  gelman.plot(GSPS.sim, ask = FALSE)
+  if (nchain(GSPS.sim) > 1) {
+    readline("Press Enter to see the Gelman plot...")
+    gelman.plot(GSPS.sim, ask = FALSE)
+  }
   
-  for (i in 1:length(GSPS.sim)) {
+  for (i in 1:nchain(GSPS.sim)) {
     readline(paste("Press Enter to see the Geweke plot for chain", i, "..."))
     geweke.plot(GSPS.sim[[i]], ask = FALSE)
   }
@@ -75,92 +69,67 @@ convergence_diagnostics = function(GSPS.sim) {
 
   sd_vals = summ_model$statistics[, "SD"]
   mcse_vals = summ_model$statistics[, "Time-series SE"]
+  
+  gelman = NA
+  if (nchain(GSPS.sim) > 1) {gelman = gelman.diag(GSPS.sim)}
 
   list(summary = summary(GSPS.sim), MCSE_posterior_SD_ratio = mcse_vals / sd_vals,
        effective_sample_size = effectiveSize(GSPS.sim),
-       gelman = gelman.diag(GSPS.sim), geweke.diag(GSPS.sim))
+       gelman = gelman, geweke.diag(GSPS.sim))
 }
-
-
-##### Model 1 ####
-
-### Gamma ###
-
-convergence_plots(GSPS.sim1_gamma)
-gamma_diagnostic = convergence_diagnostics(GSPS.sim1_gamma)
-gamma_diagnostic
-
-xtable(as.data.frame(gamma_diagnostic$summary[1]),digits=6)
-xtable(as.data.frame(gamma_diagnostic$summary[2]),digits=6)
-
-### Uniform ###
-
-convergence_plots(GSPS.sim1_uniform)
-uniform_diagnostic = convergence_diagnostics(GSPS.sim1_uniform)
-uniform_diagnostic
-
-xtable(as.data.frame(uniform_diagnostic$summary[1]),digits=6)
-xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
-
-
-### HalfNormal (default) ###
-
-# First getting rid of test statistics and particular random intercept
-params_model1 = GSPS.sim1[, c("beta[1]","beta[2]","beta[3]", "sigma_b")]
-
-convergence_plots(params_model1)
-half_normal_diagnostic = convergence_diagnostics(params_model1)
-half_normal_diagnostic
-
-xtable(as.data.frame(half_normal_diagnostic$summary[1]),digits=6)
-xtable(as.data.frame(half_normal_diagnostic$summary[2]),digits=6)
-
-### Penalized-Complexity ###
-
-convergence_plots(GSPS.sim1_pc)
-pc_diagnostic = convergence_diagnostics(GSPS.sim1_pc)
-pc_diagnostic
-
-xtable(as.data.frame(pc_diagnostic$summary[1]),digits=6)
-xtable(as.data.frame(pc_diagnostic$summary[2]),digits=6)
-
-### Half-t ###
-
-convergence_plots(GSPS.sim1_half_t)
-half_t_diagnostic = convergence_diagnostics(GSPS.sim1_half_t)
-half_t_diagnostic
-
-xtable(as.data.frame(half_t_diagnostic$summary[1]),digits=6)
-xtable(as.data.frame(half_t_diagnostic$summary[2]),digits=6)
-
-### Density plots of posterior sigma_b distribution ###
-
-plot(density(as.matrix(as.mcmc.list(GSPS.sim1))[, "sigma_b"]), col="black")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim1_gamma))[, "sigma_b"]), col="red")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim1_uniform))[, "sigma_b"]), col="blue")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim1_pc))[, "sigma_b"]), col="green")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim1_half_t))[, "sigma_b"]), col="yellow")
 
 ##### Model 2 ####
 
 ### Gamma ###
 
+# All chains
 convergence_plots(GSPS.sim2_gamma)
 gamma_diagnostic = convergence_diagnostics(GSPS.sim2_gamma)
 gamma_diagnostic
 
+# Looking at each chain individually
+convergence_plots(mcmc.list(GSPS.sim2_gamma[[1]])) # No convergence
+convergence_diagnostics(GSPS.sim2_gamma[[1]]) 
+convergence_plots(mcmc.list(GSPS.sim2_gamma[[2]])) # Convergence
+convergence_diagnostics(GSPS.sim2_gamma[[2]]) 
+convergence_plots(mcmc.list(GSPS.sim2_gamma[[3]])) # Convergence
+convergence_diagnostics(GSPS.sim2_gamma[[3]]) 
+
+# Posterior summary for all chains
 xtable(as.data.frame(gamma_diagnostic$summary[1]),digits=6)
 xtable(as.data.frame(gamma_diagnostic$summary[2]),digits=6)
+                  
+# Posterior summary for all converging chains
+gamma_diagnostic_conv = convergence_diagnostics(GSPS.sim2_gamma[2:3])
+
+xtable(as.data.frame(gamma_diagnostic_conv$summary[1]),digits=6)
+xtable(as.data.frame(gamma_diagnostic_conv$summary[2]),digits=6)
 
 ### Uniform ###
 
+# All chains
 convergence_plots(GSPS.sim2_uniform)
 uniform_diagnostic = convergence_diagnostics(GSPS.sim2_uniform)
 uniform_diagnostic
 
+# Looking at each chain individually
+convergence_plots(mcmc.list(GSPS.sim2_uniform[[1]])) # Convergence
+convergence_diagnostics(GSPS.sim2_uniform[[1]]) 
+convergence_plots(mcmc.list(GSPS.sim2_uniform[[2]])) # No Convergence
+convergence_diagnostics(GSPS.sim2_uniform[[2]]) 
+convergence_plots(mcmc.list(GSPS.sim2_uniform[[3]])) # No Convergence
+convergence_diagnostics(GSPS.sim2_uniform[[3]]) 
+
+
+# Posterior summary for all chains
 xtable(as.data.frame(uniform_diagnostic$summary[1]),digits=6)
 xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
 
+# Posterior summary for all converging chains
+uniform_diagnostic_conv = convergence_diagnostics(GSPS.sim2_uniform[1])
+
+xtable(as.data.frame(uniform_diagnostic_conv$summary[1]),digits=6)
+xtable(as.data.frame(uniform_diagnostic_conv$summary[2]),digits=6)
 
 ### HalfNormal (default) ###
 
@@ -168,37 +137,85 @@ xtable(as.data.frame(uniform_diagnostic$summary[2]),digits=6)
 params_model2 = GSPS.sim2[, c("beta[1]","beta[2]","beta[3]",
                               "gamma[1]", "gamma[2]", "sigma_b")]
 
+# All chains
 convergence_plots(params_model2)
 half_normal_diagnostic = convergence_diagnostics(params_model2)
 half_normal_diagnostic
 
+# Looking at each chain individually
+convergence_plots(mcmc.list(params_model2[[1]])) # Convergence
+convergence_diagnostics(params_model2[[1]]) 
+convergence_plots(mcmc.list(params_model2[[2]])) # Convergence
+convergence_diagnostics(params_model2[[2]])
+convergence_plots(mcmc.list(params_model2[[3]])) # Convergence
+convergence_diagnostics(params_model2[[3]])
+
+
+# Posterior summary for all (converging) chains
+
 xtable(as.data.frame(half_normal_diagnostic$summary[1]),digits=6)
 xtable(as.data.frame(half_normal_diagnostic$summary[2]),digits=6)
+
 ### Penalized-Complexity ###
 
+# All chains
 convergence_plots(GSPS.sim2_pc)
 pc_diagnostic = convergence_diagnostics(GSPS.sim2_pc)
 pc_diagnostic
 
+# Looking at each chain individually
+convergence_plots(mcmc.list(GSPS.sim2_pc[[1]])) # Convergence
+convergence_diagnostics(GSPS.sim2_pc[[1]]) 
+convergence_plots(mcmc.list(GSPS.sim2_pc[[2]])) # No Convergence
+convergence_diagnostics(GSPS.sim2_pc[[2]]) 
+convergence_plots(mcmc.list(GSPS.sim2_pc[[3]])) # Convergence
+convergence_diagnostics(GSPS.sim2_pc[[3]])
+
+
+# Posterior summary for all chains
 xtable(as.data.frame(pc_diagnostic$summary[1]),digits=6)
 xtable(as.data.frame(pc_diagnostic$summary[2]),digits=6)
 
+# Posterior summary for all converging chains
+pc_diagnostic_conv = convergence_diagnostics(GSPS.sim2_pc[c(1,3)])
+
+xtable(as.data.frame(pc_diagnostic_conv$summary[1]),digits=6)
+xtable(as.data.frame(pc_diagnostic_conv$summary[2]),digits=6)
+
 ### Half-t ###
 
+# All chains
 convergence_plots(GSPS.sim2_half_t)
 half_t_diagnostic = convergence_diagnostics(GSPS.sim2_half_t)
 half_t_diagnostic
 
+# Looking at each chain individually
+convergence_plots(mcmc.list(GSPS.sim2_half_t[[1]])) # No Convergence
+convergence_diagnostics(GSPS.sim2_half_t[[1]]) 
+convergence_plots(mcmc.list(GSPS.sim2_half_t[[2]])) # Convergence
+convergence_diagnostics(GSPS.sim2_half_t[[2]]) 
+convergence_plots(mcmc.list(GSPS.sim2_half_t[[3]])) # Convergence
+convergence_diagnostics(GSPS.sim2_half_t[[3]])
+
+
+# Posterior summary for all chains
 xtable(as.data.frame(half_t_diagnostic$summary[1]),digits=6)
 xtable(as.data.frame(half_t_diagnostic$summary[2]),digits=6)
 
-### Density plots of posterior sigma_b distribution ###
+# Posterior summary for all converging chains
+half_t_diagnostic_conv = convergence_diagnostics(GSPS.sim2_half_t[c(2,3)])
+
+xtable(as.data.frame(half_t_diagnostic_conv$summary[1]),digits=6)
+xtable(as.data.frame(half_t_diagnostic_conv$summary[2]),digits=6)
+
+
+### Density plots of posterior sigma_b distribution for converging chains ###
 
 plot(density(as.matrix(as.mcmc.list(GSPS.sim2))[, "sigma_b"]), col="black")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_gamma))[, "sigma_b"]), col="red")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_uniform))[, "sigma_b"]), col="blue")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_pc))[, "sigma_b"]), col="green")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_half_t))[, "sigma_b"]), col="yellow")
+lines(density(as.matrix(as.mcmc.list(GSPS.sim2_gamma[2:3]))[, "sigma_b"]), col="red")
+lines(density(as.matrix(as.mcmc.list(GSPS.sim2_uniform[1]))[, "sigma_b"]), col="blue")
+lines(density(as.matrix(as.mcmc.list(GSPS.sim2_pc[c(1,3)]))[, "sigma_b"]), col="green")
+lines(density(as.matrix(as.mcmc.list(GSPS.sim2_half_t[2:3]))[, "sigma_b"]), col="yellow")
 
 
 
