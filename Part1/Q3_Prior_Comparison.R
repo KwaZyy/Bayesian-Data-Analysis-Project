@@ -209,13 +209,46 @@ xtable(as.data.frame(half_t_diagnostic_conv$summary[1]),digits=6)
 xtable(as.data.frame(half_t_diagnostic_conv$summary[2]),digits=6)
 
 
-### Density plots of posterior sigma_b distribution for converging chains ###
+### Density plots of posterior distributions for converging chains ###
 
-plot(density(as.matrix(as.mcmc.list(GSPS.sim2))[, "sigma_b"]), col="black")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_gamma[2:3]))[, "sigma_b"]), col="red")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_uniform[1]))[, "sigma_b"]), col="blue")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_pc[c(1,3)]))[, "sigma_b"]), col="green")
-lines(density(as.matrix(as.mcmc.list(GSPS.sim2_half_t[2:3]))[, "sigma_b"]), col="yellow")
+# Define your 5 models and prior labels in the exact order you want
+models = list(
+  "Half-Normal"                               = as.matrix(as.mcmc.list(params_model2)),
+  "Inv-Gamma (Precision Gamma(0.5, 0.0005))"  = as.matrix(as.mcmc.list(GSPS.sim2_gamma[2:3])),
+  "Uniform(0, 66.0346)"                       = as.matrix(as.mcmc.list(GSPS.sim2_uniform[1])),
+  "PC (Exp(0.03250))"                         = as.matrix(as.mcmc.list(GSPS.sim2_pc[c(1, 3)])),
+  "Half-t (df = 3)"                           = as.matrix(as.mcmc.list(GSPS.sim2_half_t[2:3])))
+
+prior_levels = names(models)
+
+prior_colors = c(
+  "Half-Normal"                              = "black",
+  "Inv-Gamma (Precision Gamma(0.5, 0.0005))" = "red",
+  "Uniform(0, 66.0346)"                      = "blue",
+  "PC (Exp(0.03250))"                        = "green",
+  "Half-t (df = 3)"                          = "yellow")
+
+make_density_df = function(param) {
+  do.call(rbind, lapply(prior_levels, function(p_name) {
+    draws = models[[p_name]][, param]
+    d = density(draws)
+    data.frame(x = d$x, density = d$y, prior = p_name, stringsAsFactors = FALSE)}))
+  }
+
+params = colnames(models[["Half-Normal"]])
+
+for (param in params) {
+  df_param = make_density_df(param)
+  df_param$prior = factor(df_param$prior, levels = prior_levels)
+  
+  p = ggplot(df_param, aes(x = x, y = density, color = prior)) +
+    geom_line(linewidth = 1) + scale_color_manual(values = prior_colors, drop = FALSE) +
+    labs(title = paste("Posterior density:", param), x = param, y = "Density", color = "Prior Distribution") +
+    theme_bw() + theme(legend.position = "top")
+  print(p)
+}
+
+
 
 
 
