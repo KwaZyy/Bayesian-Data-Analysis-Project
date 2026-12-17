@@ -182,6 +182,7 @@ calculate_model_criteria = function(MCMC_samples, model2 = FALSE, S = 5000, Q = 
 
 samples1 = as.matrix(as.mcmc.list(GSPS.sim1))
 
+# Skip to line 218 if you do not want to wait for this to finish running
 results_model1 = calculate_model_criteria(
   MCMC_samples = samples1,
   model2 = FALSE,
@@ -194,6 +195,7 @@ results_model1 = calculate_model_criteria(
 
 samples2 = as.matrix(as.mcmc.list(GSPS.sim2))
 
+# Skip to line 218 if you do not want to wait for this to finish running
 results_model2 = calculate_model_criteria(
   MCMC_samples = samples2,
   model2 = TRUE,
