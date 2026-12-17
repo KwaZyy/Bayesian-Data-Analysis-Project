@@ -136,6 +136,4 @@ var(y_new_indiv_model2)
 
 png("Part1/Figures/new_indiv_model2_hist.png", width = 400, height = 300)
 hist_predict(y_new_indiv_model1, xmax = 100) # xmax = 100 such that the histogram is not squished
-
 dev.off()
-
