@@ -200,7 +200,6 @@ png("Part1/Figures/model1_marg_zero_stat.png", width = 400, height = 300)
 hist_ppc_stat(marg_model1_ppc, "Model 1 (Marginal)", "zero")
 dev.off()
 
-
 # Docvis freq
 png("Part1/Figures/model1_marg_docvis_freq.png", width = 400, height = 300)
 hist_freq(marg_model1_ppc, "Model 1 (Marginal)")
@@ -221,12 +220,10 @@ png("Part1/Figures/model2_marg_zero_stat.png", width = 400, height = 300)
 hist_ppc_stat(marg_model2_ppc, "Model 2 (Marginal)", "zero")
 dev.off()
 
-
 # Docvis freq
 png("Part1/Figures/model2_marg_docvis_freq.png", width = 400, height = 300)
 hist_freq(marg_model2_ppc, "Model 2 (Marginal)")
 dev.off()
-
 
 # Dispersion difference
 png("Part1/Figures/model2_marg_disp_stat.png", width = 400, height = 300)
@@ -248,7 +245,6 @@ png("Part1/Figures/model1_cond_docvis_freq.png", width = 400, height = 300)
 hist_freq(cond_model1_ppc, "Model 1 (Conditional)")
 dev.off()
 
-
 # Dispersion difference
 png("Part1/Figures/model1_cond_disp_stat.png", width = 400, height = 300)
 hist_ppc_stat(cond_model1_ppc, "Model 1 (Conditional)", "disp")
@@ -268,7 +264,6 @@ dev.off()
 png("Part1/Figures/model2_cond_docvis_freq.png", width = 400, height = 300)
 hist_freq(cond_model2_ppc, "Model 2 (Conditional)")
 dev.off()
-
 
 # Dispersion difference
 png("Part1/Figures/model2_cond_disp_stat.png", width = 400, height = 300)
