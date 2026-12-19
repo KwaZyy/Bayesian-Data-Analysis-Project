@@ -174,7 +174,7 @@ hist_freq = function(model_ppc, model_name) {
 
 ## Calculating marginal test statistics ##
 
-# This can take some time, take S lower if you want faster results or just load the data
+# This can take some time, take S lower if you want faster results or just load the data (line 193)
 marg_model1_ppc = marg_ppc_poisson(samples1, S = 75000, seed = 512)
 marg_model2_ppc = marg_ppc_poisson(samples2, model2=TRUE, S = 75000, seed = 3817)
 
